@@ -1,15 +1,19 @@
 import type { Routes } from '@angular/router';
 
 /**
- * Rotas AHIG (lazy-loaded, standalone).
+ * Rotas do **playground/demo** da biblioteca AHIG (lazy-loaded, standalone).
  *
- * `/login` é a porta de entrada padrão. `/showcase` apresenta o catálogo de
- * componentes e `/studio/glass-editor` é a ferramenta interna de calibração de
- * mapas Base64. As três telas são DEMO da biblioteca (ver `docs/README.md`).
+ * Nenhuma destas telas é entregável do pacote:
+ *  - `/login`     → fixture de componentes (formulário, dialog, toggle, segmented, vidro).
+ *  - `/showcase`  → catálogo visual/manual dos componentes e variantes.
+ *  - `/studio/glass-editor` → ferramenta interna de calibração de mapas Base64.
+ *
+ * `data.demo` / `data.internal` deixam o papel explícito para ferramentas,
+ * analytics, testes e para a extração da library (a pasta `demo/` não é publicada).
+ * A matriz rota → componentes → o que valida está em `docs/DEMO.md`.
  *
  * Transições de tela usam View Transitions (`withViewTransitions()` em
- * `app.config.ts`); os direcionais push/pop são derivados da profundidade da
- * rota por `trackViewTransitionDirection`.
+ * `app.config.ts`); a direção push/pop vem da profundidade da rota.
  */
 export const routes: Routes = [
   {
@@ -19,25 +23,25 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    title: 'Entrar · AHIG Liquid Glass',
-    loadComponent: () => import('./features/login/login-page').then((module) => module.LoginPage),
-    children: [],
+    title: 'Login · Demo AHIG',
+    data: { demo: true },
+    loadComponent: () => import('./demo/login/login-page').then((module) => module.LoginPage),
   },
   {
     path: 'showcase',
-    title: 'Showcase · AHIG Liquid Glass',
+    title: 'Showcase · Demo AHIG',
+    data: { demo: true },
     loadComponent: () =>
-      import('./features/showcase/showcase-page').then((module) => module.ShowcasePage),
-    children: [],
+      import('./demo/showcase/showcase-page').then((module) => module.ShowcasePage),
   },
   {
     path: 'studio/glass-editor',
-    title: 'Displacement Studio · AHIG',
+    title: 'Glass Editor · Ferramenta interna AHIG',
+    data: { demo: true, internal: true },
     loadComponent: () =>
-      import('./features/glass-editor/glass-editor-page').then(
+      import('./demo/glass-editor/glass-editor-page').then(
         (module) => module.GlassEditorPage,
       ),
-    children: [],
   },
   {
     path: '**',

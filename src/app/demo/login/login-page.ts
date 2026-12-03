@@ -32,12 +32,14 @@ import {
   SpotlightBorderDirective,
 } from '../../core/glass';
 import { LoginRecoveryDialogComponent } from './login-recovery-dialog';
+import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
 
 @Component({
   selector: 'ahig-login-page',
   imports: [
     ReactiveFormsModule,
     RouterLink,
+    AhigDemoBadgeComponent,
     ElasticGlassDirective,
     LiquidGlassDirective,
     SpotlightBorderDirective,
@@ -69,6 +71,7 @@ import { LoginRecoveryDialogComponent } from './login-recovery-dialog';
           </span>
           <span class="login__brand-name">AHIG Liquid Glass</span>
           <ahig-badge tone="neutral">Angular SSR</ahig-badge>
+          <ahig-demo-badge label="Página de demonstração dos componentes AHIG" />
         </div>
 
         <div class="login__controls">

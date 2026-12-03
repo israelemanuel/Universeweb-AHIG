@@ -1,6 +1,6 @@
 # INTEGRATION — como outro sistema implementa o AHIG
 
-Este guia é para o time que vai **consumir** a biblioteca. As telas deste repositório são demo; não copie `features/` para o sistema hospedeiro.
+Este guia é para o time que vai **consumir** a biblioteca. As telas deste repositório são demo; não copie `demo/` para o sistema hospedeiro.
 
 ---
 

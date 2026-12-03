@@ -37,6 +37,7 @@ import {
   ShowcaseDoubleDialogComponent,
   ShowcaseSingleDialogComponent,
 } from './showcase-dialogs';
+import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
 
 type ShowcaseCategory = 'all' | 'controls' | 'surfaces' | 'dialogs';
 
@@ -44,6 +45,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'surfaces' | 'dialogs';
   selector: 'ahig-showcase-page',
   imports: [
     FormsModule,
+    AhigDemoBadgeComponent,
     RouterLink,
     MatButtonModule,
     MatSlideToggleModule,
@@ -82,6 +84,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'surfaces' | 'dialogs';
             </p>
           </div>
           <ahig-badge tone="accent">Core v1</ahig-badge>
+          <ahig-demo-badge label="Catálogo de demonstração dos componentes AHIG" />
         </div>
 
         <div class="showcase__toolbar">

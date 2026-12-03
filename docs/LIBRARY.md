@@ -26,7 +26,7 @@ Este documento define **o que é o produto**, o que não é, quais contratos sã
 ### Fora do escopo
 
 - Regras de negócio, autenticação, backend, guardas de rota de produto.
-- Layouts de tela prontos (login/showcase/studio são demos).
+- Layouts de tela prontos. `/login`, `/showcase` e `/studio/glass-editor` são fixtures de teste (ver [DEMO.md](DEMO.md)).
 - Tema Material próprio: Material é **fallback temporário** e não deve ser dependência do core.
 - Ícones proprietários de terceiros, fontes proprietárias, assets de marca.
 - Suporte a navegadores fora da matriz declarada em [INTEGRATION.md](INTEGRATION.md#8-browser-support).

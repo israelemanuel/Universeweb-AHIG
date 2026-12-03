@@ -341,7 +341,7 @@ Antes de iniciar uma nova onda, resolver os itens de isolamento/empacotamento de
 
 | Área | Problema | Onde |
 | :--- | :--- | :--- |
-| Links | `routerLink` no host → 2 tab stops, sem href/Enter | [login-page.ts:236](../src/app/features/login/login-page.ts#L236), [showcase-page.ts:124](../src/app/features/showcase/showcase-page.ts#L124) |
+| Links | `routerLink` no host → 2 tab stops, sem href/Enter | [login-page.ts:236](../src/app/demo/login/login-page.ts#L236), [showcase-page.ts:124](../src/app/demo/showcase/showcase-page.ts#L124) |
 | Dialog layout | breakpoints medem a própria largura; `md/lg` nunca ativos; `Main + Aside` inalcançável | [ahig-dialog-double.component.ts:157](../src/app/components/ahig/dialog/ahig-dialog-double.component.ts#L157) |
 | Dialog foco | Aside overlay não move foco/`inert`; `disableClose` default `true` | [ahig-dialog-double.component.ts:441](../src/app/components/ahig/dialog/ahig-dialog-double.component.ts#L441), [ahig-dialog.service.ts:85](../src/app/components/ahig/dialog/ahig-dialog.service.ts#L85) |
 | Slider | foco invisível; `left` animado; valor fora do range | [ahig-slider.component.ts:190](../src/app/components/ahig/slider/ahig-slider.component.ts#L190) |

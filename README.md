@@ -6,7 +6,7 @@ Biblioteca de componentes core inspirada no **Liquid Glass** (iOS / macOS) segui
 > As telas de `/login`, `/showcase` e `/studio/glass-editor` são **demonstrações/playground** dos componentes. O produto é a biblioteca — componentes, diretivas, tokens e o motor de vidro — que será consumida por outros sistemas.
 >
 > **Contratos e regras:**
-> [docs/README.md](docs/README.md) · [docs/LIBRARY.md](docs/LIBRARY.md) · [docs/COMPONENT_GUIDE.md](docs/COMPONENT_GUIDE.md) · [docs/INTEGRATION.md](docs/INTEGRATION.md) · [docs/TAILWIND.md](docs/TAILWIND.md) · [docs/COMPONENTS.md](docs/COMPONENTS.md) · [docs/MOTION.md](docs/MOTION.md)
+> [docs/README.md](docs/README.md) · [docs/LIBRARY.md](docs/LIBRARY.md) · [docs/COMPONENT_GUIDE.md](docs/COMPONENT_GUIDE.md) · [docs/INTEGRATION.md](docs/INTEGRATION.md) · [docs/TAILWIND.md](docs/TAILWIND.md) · [docs/COMPONENTS.md](docs/COMPONENTS.md) · [docs/MOTION.md](docs/MOTION.md) · [docs/DEMO.md](docs/DEMO.md)
 >
 > Gate local: `npm run check:rules && npm run build && npm run test:ci` (ou `npm run verify`).
 
@@ -235,7 +235,7 @@ src/app/
 │       ├── button/ badge/ icon/ progress/ toggle/ slider/
 │       ├── segmented-control/ text-field/ dialog/
 │       └── index.ts                   # barrel público
-├── features/                          # DEMO — não publicar
+├── demo/                              # DEMO — não publicar
 │   ├── login/ showcase/ glass-editor/
 ├── app.*                              # shell da demo
 
@@ -243,7 +243,7 @@ docs/                                  # contratos (LIBRARY, COMPONENT_GUIDE, IN
 scripts/                               # check-library-rules + generate-component
 ```
 
-> `features/` e o shell (`app.*`) são playground. Ao extrair a library, apenas
+> `demo/` e o shell (`app.*`) são playground. Ao extrair a library, apenas
 > `components/`, `core/` e os estilos entram no pacote; a demo passa a importar de `@ahig/ui`.
 > Guia de autoria: [docs/COMPONENT_GUIDE.md](docs/COMPONENT_GUIDE.md).
 

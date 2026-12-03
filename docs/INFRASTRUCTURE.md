@@ -90,7 +90,7 @@ src/app/components/ahig/
   text-field/ dialog/
   index.ts                       # barrel público de componentes
 
-src/app/features/                # DEMO — não publicar
+src/app/demo/                    # DEMO — não publicar
   login/ showcase/ glass-editor/
 
 src/app/public-api.ts            # API pública consolidada (target da futura lib)

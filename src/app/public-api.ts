@@ -8,7 +8,7 @@
  * Regras:
  *  - Componente/diretiva/serviço novo entra no barrel do seu domínio
  *    (`components/ahig`, `core/glass`, `core/animations`, `core/router`).
- *  - Nada de `features/` (demo), `styles` ou helpers internos aqui.
+ *  - Nada de `demo/` (playground), `styles` ou helpers internos aqui.
  *  - O consumidor importa daqui (ou de `@ahig/ui`), nunca de caminhos profundos.
  */
 export * from './components/ahig';

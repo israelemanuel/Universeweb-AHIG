@@ -208,6 +208,19 @@ for (const file of allTs) {
   }
 }
 
+// A biblioteca nunca pode depender do playground/demo.
+const libraryFiles = [
+  ...walk(join(SRC, 'components'), (f) => f.endsWith('.ts')),
+  ...coreFiles,
+  PUBLIC_API,
+];
+for (const file of libraryFiles) {
+  const code = stripComments(readFileSync(file, 'utf8'));
+  if (/from\s+['"][^'"]*\/demo\//.test(code) || /from\s+['"][^'"]*demo\//.test(code)) {
+    add(errors, file, 1, 'código de biblioteca não pode importar do playground/demo');
+  }
+}
+
 // -----------------------------------------------------------------------------
 // 5. Relatório
 // -----------------------------------------------------------------------------

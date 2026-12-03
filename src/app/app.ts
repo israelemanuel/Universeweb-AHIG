@@ -14,7 +14,7 @@ import { LiquidLensOverlayComponent } from './core/router';
  *     - `GlassPreferencesService` → signals + `data-*` no `<html>`;
  *     - `GsapPresetsService`      → init client-only do GSAP + Flip.
  *
- * Este app é o playground/demo da biblioteca. As telas em `features/` não são
+ * Este app é o playground/demo da biblioteca. As telas em `demo/` não são
  * o produto; a fonte publicável vive em `components/ahig`, `core/` e
  * `public-api.ts`. Contratos em `docs/README.md`.
  */

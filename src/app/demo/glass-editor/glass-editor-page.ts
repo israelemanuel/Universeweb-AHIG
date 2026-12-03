@@ -20,6 +20,7 @@ import {
   AhigToggleComponent,
   type AhigSegmentOption,
 } from '../../components/ahig';
+import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
 import {
   DisplacementMapService,
   ElasticGlassDirective,
@@ -52,6 +53,7 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
     AhigSegmentedControlComponent,
     AhigSliderComponent,
     AhigToggleComponent,
+    AhigDemoBadgeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -67,6 +69,7 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
             <p class="studio__subtitle">Editor procedural de mapas Base64 e presets Liquid Glass</p>
           </div>
           <ahig-badge tone="accent">Base64 + SVG</ahig-badge>
+          <ahig-demo-badge text="Ferramenta" label="Ferramenta interna de calibração da biblioteca AHIG" />
         </div>
 
         <nav class="studio__nav" aria-label="Navegação do estúdio">

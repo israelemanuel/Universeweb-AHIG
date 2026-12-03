@@ -1,7 +1,7 @@
 # AHIG UI — documentação
 
 > **Este repositório é o código-fonte de uma biblioteca de UI Angular (AHIG), não de um produto final.**
-> As telas em `src/app/features/` (`/login`, `/showcase`, `/studio/glass-editor`) são **demonstrações/playground** de componentes. Elas não são o entregável e não devem ditar regras de produto.
+> As telas em `src/app/demo/` (`/login`, `/showcase`, `/studio/glass-editor`) são **demonstrações/playground** de componentes. Elas não são o entregável e não devem ditar regras de produto.
 
 ## Comece por aqui
 
@@ -13,6 +13,7 @@
 | [TAILWIND.md](TAILWIND.md) | quem integra com Tailwind | contrato de convivência, camadas, limitações e workarounds |
 | [MOTION.md](MOTION.md) | quem mexe em animação | arquitetura GSAP/View Transitions, portabilidade e regras |
 | [COMPONENTS.md](COMPONENTS.md) | todos | catálogo atual, API por componente e roadmap das próximas ondas |
+| [DEMO.md](DEMO.md) | todos | o que cada rota de demo testa, matriz componente → página e o que é bug de library vs fixture |
 | [INFRASTRUCTURE.md](INFRASTRUCTURE.md) | referência técnica | motor de vidro, tokens, filtros, SSR e serviços core |
 
 ## Regras inegociáveis
@@ -79,7 +80,7 @@ src/app/
 │   ├── animations/         # motor GSAP (spring/stagger/Flip)
 │   ├── router/             # View Transitions + lente
 │   └── styles/             # tokens, vidro, acessibilidade, transições (SCSS)
-├── features/               # DEMO — não faz parte da biblioteca
+├── demo/                   # DEMO — não faz parte da biblioteca
 ├── public-api.ts           # API pública consolidada (fonte da futura lib)
 └── app.*                   # shell da demo
 
@@ -88,4 +89,4 @@ scripts/check-library-rules.mjs
 scripts/generate-component.mjs
 ```
 
-> `features/` e `app.*` **não** serão publicados. Ao extrair a library, apenas `components/`, `core/` e os estilos entram no pacote; a demo passa a importar de `@ahig/ui`.
+> `demo/` e `app.*` **não** serão publicados. Ao extrair a library, apenas `components/`, `core/` e os estilos entram no pacote; a demo passa a importar de `@ahig/ui`.
