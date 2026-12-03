@@ -84,6 +84,7 @@ Route config: [app.routes.ts](../src/app/app.routes.ts).
 
 - Calibração ao vivo de geometria, curvatura, bevel, edge softness, ruído, blur, saturação, tint, rim e aberração.
 - Graus de vidro e movimento do sistema também no painel de acessibilidade do Studio.
+- Preview do Studio mostra o espécime do componente selecionado (botão, campo, card, sidebar, mídia etc.) e força refração completa no nível Seletivo para calibrar o efeito.
 - Geração do displacement map + cópia Base64/JSON.
 - Filtro SVG local (`ahig-studio-live-filter`) para preview em tempo real.
 - **“Aplicar ao sistema”**: publica o preset no `GlassPresetOverridesService`, atualiza o registry SVG e todos os `[ahigGlass]` por ID, e persiste em `localStorage`.

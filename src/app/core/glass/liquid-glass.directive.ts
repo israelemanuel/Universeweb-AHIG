@@ -29,11 +29,13 @@ import {
   PLATFORM_ID,
   Renderer2,
   afterNextRender,
+  booleanAttribute,
   effect,
   inject,
   input,
 } from '@angular/core';
 import { GlassPresetOverridesService } from './glass-preset-overrides.service';
+import { AHIG_GLASS_PREVIEW_SCOPE } from './glass-preview-scope';
 export type AhigGlassDepth = 'auto' | 'root' | 'nested';
 
 import {
@@ -55,6 +57,7 @@ export class LiquidGlassDirective implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly presetOverrides = inject(GlassPresetOverridesService);
+  private readonly previewScope = inject(AHIG_GLASS_PREVIEW_SCOPE, { optional: true });
 
   /** Preset aplicado (`GlassPresetId`) ou objeto de preset customizado. */
   readonly ahigGlass = input<GlassPresetId | GlassPreset>(DEFAULT_GLASS_PRESET);
@@ -70,6 +73,12 @@ export class LiquidGlassDirective implements OnInit {
 
   /** Desliga o material sem remover a diretiva do template. */
   readonly ahigGlassDisabled = input(false);
+
+  /**
+   * Desliga apenas a refração SVG (`feDisplacementMap`), mantendo blur, tint e
+   * borda especular para superfícies de leitura densa (ex.: toolbars e listas).
+   */
+  readonly ahigGlassRefraction = input(true, { transform: booleanAttribute });
 
   /**
    * Profundidade do vidro. `auto` detecta um ancestral já vítreo e evita
@@ -90,6 +99,7 @@ export class LiquidGlassDirective implements OnInit {
       this.ahigGlassTint();
       this.ahigGlassFilter();
       this.ahigGlassDisabled();
+      this.ahigGlassRefraction();
       this.ahigGlassDepth();
 
       this.applyCurrent();
@@ -110,16 +120,23 @@ export class LiquidGlassDirective implements OnInit {
 
   private applyCurrent(): void {
     const element = this.elementRef.nativeElement;
-    const preset = this.resolvePreset(this.ahigGlass());
+    const rawInput = this.ahigGlass();
+    const preset = this.resolvePreset(rawInput);
 
     this.resetApplied();
 
     if (this.ahigGlassDisabled()) {
       this.renderer.setAttribute(element, 'data-glass-disabled', 'true');
+      this.renderer.removeAttribute(element, 'data-glass-refraction');
       return;
     }
 
     this.renderer.removeAttribute(element, 'data-glass-disabled');
+    if (this.ahigGlassRefraction()) {
+      this.renderer.removeAttribute(element, 'data-glass-refraction');
+    } else {
+      this.renderer.setAttribute(element, 'data-glass-refraction', 'off');
+    }
     this.renderer.setAttribute(element, 'data-glass-preset', preset.id);
     this.renderer.setAttribute(element, 'data-glass-depth', this.resolveDepth());
 
@@ -139,9 +156,17 @@ export class LiquidGlassDirective implements OnInit {
       }),
     };
 
-    const filterOverride = this.ahigGlassFilter();
-    if (filterOverride) {
-      variables['--ahig-glass-filter'] = filterOverride;
+    if (!this.ahigGlassRefraction()) {
+      delete variables['--ahig-glass-filter'];
+    } else {
+      const previewFilter =
+        typeof rawInput === 'string' && this.previewScope?.preset().id === rawInput
+          ? this.previewScope.filterUrl
+          : null;
+      const filterOverride = this.ahigGlassFilter() ?? previewFilter;
+      if (filterOverride) {
+        variables['--ahig-glass-filter'] = filterOverride;
+      }
     }
 
     for (const [name, value] of Object.entries(variables)) {
@@ -152,6 +177,12 @@ export class LiquidGlassDirective implements OnInit {
 
   private resolvePreset(value: GlassPresetId | GlassPreset): GlassPreset {
     if (typeof value === 'string') {
+      if (this.previewScope) {
+        const live = this.previewScope.preset();
+        if (live.id === value) {
+          return live;
+        }
+      }
       return this.presetOverrides.effectivePreset(value);
     }
 
@@ -241,6 +272,7 @@ export class LiquidGlassDirective implements OnInit {
     this.resetApplied();
     this.renderer.removeAttribute(element, 'data-glass-preset');
     this.renderer.removeAttribute(element, 'data-glass-disabled');
+    this.renderer.removeAttribute(element, 'data-glass-refraction');
     this.renderer.removeAttribute(element, 'data-glass-depth');
     // `data-glass-mode` é preservado: outra instância/troca de preset o reutiliza.
   }

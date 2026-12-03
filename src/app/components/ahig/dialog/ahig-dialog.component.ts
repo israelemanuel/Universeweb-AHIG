@@ -42,16 +42,17 @@ import { computeDialogOriginVars } from './dialog-motion.helper';
     <div
       #dialogBody
       class="ahig-dialog"
+      [class.ahig-dialog--inline]="inline()"
       [class.ahig-dialog--sm]="dialogSm()"
       [class.ahig-dialog--md]="dialogMd()"
       [class.ahig-dialog--lg]="dialogLg()"
-      role="dialog"
-      aria-modal="true"
+      [attr.role]="inline() ? 'region' : 'dialog'"
+      [attr.aria-modal]="inline() ? null : 'true'"
       [attr.aria-label]="title()"
-      cdkTrapFocus
-      cdkTrapFocusAutoCapture
+      [cdkTrapFocus]="!inline()"
+      [cdkTrapFocusAutoCapture]="!inline()"
       cdkDrag
-      [cdkDragDisabled]="disableDrag()"
+      [cdkDragDisabled]="disableDrag() || inline()"
       cdkDragRootElement=".cdk-overlay-pane"
       cdkDragBoundary=".cdk-overlay-container"
       ahigGlass="surface-modal"
@@ -124,6 +125,13 @@ import { computeDialogOriginVars } from './dialog-motion.helper';
 
     .ahig-dialog--lg {
       width: min(90dvw, 820px);
+    }
+
+    .ahig-dialog--inline {
+      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      resize: none;
     }
 
     .ahig-dialog__header {
@@ -238,6 +246,7 @@ export class AhigDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly icon = input<AhigIconName | null>(null);
   readonly showClose = input(true, { transform: booleanAttribute });
   readonly disableDrag = input(false, { transform: booleanAttribute });
+  readonly inline = input(false, { transform: booleanAttribute });
 
   readonly closed = output<void>();
 

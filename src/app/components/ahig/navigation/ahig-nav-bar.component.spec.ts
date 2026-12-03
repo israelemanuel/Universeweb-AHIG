@@ -44,7 +44,9 @@ describe('AhigNavBarComponent', () => {
     const nav = fixture.nativeElement.querySelector('nav.ahig-nb') as HTMLElement;
     expect(nav.classList.contains('ahig-nb--h')).toBe(true);
     expect(nav.classList.contains('ahig-nb--full')).toBe(true);
-    expect(nav.querySelectorAll('.ahig-nb__pill').length).toBe(1);
+    const pill = nav.querySelector('.ahig-nb__pill') as HTMLElement;
+    expect(pill).toBeTruthy();
+    expect(pill.classList.contains('ahig-glass')).toBe(false);
 
     const buttons = Array.from(nav.querySelectorAll('button.ahig-ni')) as HTMLButtonElement[];
     expect(buttons[0].getAttribute('aria-current')).toBe('page');

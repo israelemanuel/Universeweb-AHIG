@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
-import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive';
 
 /**
  * AHIG List — contêiner semântico de linhas (`ahig-list-row`).
@@ -14,12 +13,11 @@ import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive
  *  - `divided`: separadores entre linhas (via `--ahig-list-divider`);
  *  - `dense`: densidade compacta (repassada às linhas por custom properties).
  *
- * Preset de vidro: `surface-card` (as linhas usam `surface-capsule` quando
- * selecionadas).
+ * Superfície flat (`--ahig-surface-solid`) sem `backdrop-filter` para evitar
+ * sobreposição escura dentro de cards e preservar legibilidade.
  */
 @Component({
   selector: 'ahig-list',
-  imports: [LiquidGlassDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -28,7 +26,6 @@ import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive
       [class.ahig-list--divided]="divided()"
       [class.ahig-list--dense]="dense()"
       [attr.aria-label]="ariaLabel() || null"
-      ahigGlass="surface-card"
     >
       <ng-content />
     </div>
@@ -70,6 +67,8 @@ import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive
       min-width: 0;
       padding: var(--ahig-space-1);
       border-radius: var(--ahig-radius-card);
+      background-color: var(--ahig-surface-solid);
+      border: 1px solid var(--ahig-separator);
       overflow: hidden;
     }
 

@@ -7,7 +7,6 @@ import {
   model,
   output,
 } from '@angular/core';
-import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive';
 
 /**
  * AHIG List Row — linha de `ahig-list`.
@@ -23,13 +22,11 @@ import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive
  *  - conteúdo padrão     — texto e metadados;
  *  - `[ahigListTrailing]`— metadados/ações à direita.
  *
- * A superfície usa `surface-capsule` quando selecionada (`selected`), o que
- * desenha o realce em Liquid Glass; nos demais estados o material fica
- * desligado e o fundo é neutro.
+ * Superfície flat sem `backdrop-filter`: destaca seleção via `--ahig-accent-soft`
+ * preservando contraste dentro da lista.
  */
 @Component({
   selector: 'ahig-list-row',
-  imports: [LiquidGlassDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'listitem',
@@ -51,10 +48,8 @@ import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive
       [attr.aria-label]="surfaceAriaLabel()"
       [attr.aria-pressed]="interactive() ? selected() : null"
       [attr.aria-disabled]="interactive() && disabled() ? 'true' : null"
-      [ahigGlassDisabled]="!selected()"
       (click)="onClick($event)"
       (keydown)="onKeydown($event)"
-      ahigGlass="surface-capsule"
     >
       <div class="ahig-list-row__leading"><ng-content select="[ahigListLeading]" /></div>
       <div class="ahig-list-row__content"><ng-content /></div>
@@ -101,6 +96,8 @@ import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive
       min-height: var(--ahig-list-row-min-height, var(--ahig-control-height-regular));
       padding-block: var(--ahig-list-row-padding-block, var(--ahig-space-2));
       padding-inline: var(--ahig-pad-control);
+      border-radius: var(--ahig-radius-md);
+      border: 1px solid transparent;
       background-color: transparent;
       color: var(--ahig-label-primary);
       font-family: var(--ahig-font-sans);
@@ -129,8 +126,8 @@ import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive
     }
 
     .ahig-list-row__surface--selected {
-      background-color: color-mix(in srgb, var(--ahig-accent) 14%, var(--ahig-glass-tint));
-      border-color: color-mix(in srgb, var(--ahig-accent) 30%, var(--ahig-glass-rim-color));
+      background-color: var(--ahig-accent-soft);
+      border-color: color-mix(in srgb, var(--ahig-accent) 26%, transparent);
     }
 
     .ahig-list-row__surface--disabled {
@@ -140,6 +137,8 @@ import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive
 
     .ahig-list-row__leading,
     .ahig-list-row__trailing {
+      position: relative;
+      z-index: 2;
       display: inline-flex;
       flex: 0 0 auto;
       align-items: center;
@@ -153,6 +152,8 @@ import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive
     }
 
     .ahig-list-row__content {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex: 1 1 auto;
       flex-direction: column;

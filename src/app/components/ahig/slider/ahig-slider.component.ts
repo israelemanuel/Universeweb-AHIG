@@ -57,12 +57,12 @@ import { SpotlightBorderDirective } from '../../../core/glass/spotlight-border.d
         <span
           #thumbEl
           class="ahig-slider__thumb"
-          [class.ahig-slider__thumb--dragging]="dragging()"
+          [class.ahig-slider__thumb--dragging]="thumbGlassActive()"
           [style.left.%]="ratio() * 100"
           ahigGlass="control-thumb"
-          [ahigGlassDisabled]="!dragging()"
+          [ahigGlassDisabled]="!thumbGlassActive()"
           ahigGlassTint="var(--ahig-glass-rim-color)"
-          [ahigSpotlight]="!isDisabled() && !dragging()"
+          [ahigSpotlight]="!isDisabled() && !thumbGlassActive()"
           [ahigSpotlightRadius]="90"
           aria-hidden="true"
         ></span>
@@ -208,10 +208,12 @@ export class AhigSliderComponent implements ControlValueAccessor {
   readonly max = input<number>(100);
   readonly step = input<number>(1);
   readonly disabled = input(false, { transform: booleanAttribute });
+  readonly forceGlassThumb = input(false, { transform: booleanAttribute });
 
   readonly value = model<number>(50);
 
   protected readonly dragging = signal(false);
+  protected readonly thumbGlassActive = computed(() => this.dragging() || this.forceGlassThumb());
   private readonly formDisabled = signal(false);
   private thumbAnim?: AhigAnimation;
 

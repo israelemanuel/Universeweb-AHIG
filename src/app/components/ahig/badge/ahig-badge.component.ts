@@ -56,6 +56,8 @@ export type AhigBadgeTone = 'accent' | 'neutral' | 'success' | 'warning' | 'dest
 
     .ahig-badge--neutral {
       color: var(--ahig-label-secondary);
+      background-color: color-mix(in srgb, var(--ahig-surface-elevated-solid) 76%, var(--ahig-fill-tertiary));
+      border-color: color-mix(in srgb, var(--ahig-separator) 65%, transparent);
     }
 
     .ahig-badge--success {

@@ -399,7 +399,7 @@ Seletor de grau do efeito de vidro com dropdown em CDK Overlay (`ahig-popover`) 
 - `1` — Seletivo: vidro completo em botões, overlays, tabs e thumbs; cards apenas com `background-blur` (sem SVG/refração).
 - `2` — Completo: vidro com refração em tudo, inclusive cards.
 
-O nível é aplicado via `data-glass-level` no `<html>`, persistido em `ahig.preferences.v1` e consumido pelo CSS global.
+O nível é aplicado via `data-glass-level` no `<html>`, persistido em `ahig.preferences.v1` e consumido pelo CSS global. O preview do Studio força refração completa no nível Seletivo para permitir a calibração.
 
 ### `ahig-motion-level`
 

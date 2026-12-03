@@ -536,17 +536,5 @@ hr {
   }
 }
 
-.sc-context-zone {
-  display: flex;
-  align-items: center;
-  gap: var(--ahig-space-2);
-  min-height: var(--ahig-touch-target);
-  padding: var(--ahig-space-3);
-  border: 1px dashed var(--ahig-separator);
-  border-radius: var(--ahig-radius-card);
-  color: var(--ahig-label-secondary);
-  font-size: var(--ahig-font-size-footnote);
-  cursor: context-menu;
-}
 
 

@@ -22,7 +22,7 @@ describe('AhigToolbarComponent', () => {
     }).compileComponents();
   });
 
-  it('should render a toolbar with glass defaults and no accessible name by default', async () => {
+  it('should render a flat toolbar with no glass backdrop and no accessible name by default', async () => {
     const fixture = TestBed.createComponent(AhigToolbarComponent);
     await fixture.whenStable();
 
@@ -33,8 +33,8 @@ describe('AhigToolbarComponent', () => {
     expect(root.classList.contains('ahig-toolbar--regular')).toBe(true);
     expect(root.classList.contains('ahig-toolbar--compact')).toBe(false);
     expect(root.classList.contains('ahig-toolbar--nowrap')).toBe(false);
-    expect(root.getAttribute('data-glass-preset')).toBe('surface-bar');
-    expect(root.getAttribute('data-glass-disabled')).toBeNull();
+    expect(root.getAttribute('data-glass-preset')).toBeNull();
+    expect(root.classList.contains('ahig-glass')).toBe(false);
 
     // Slots vazios não reservam espaço na barra.
     const start = fixture.nativeElement.querySelector('.ahig-toolbar__start') as HTMLElement;
@@ -43,7 +43,7 @@ describe('AhigToolbarComponent', () => {
     expect(getComputedStyle(end).display).toBe('none');
   });
 
-  it('should expose inputs, presets and the three projected slots', async () => {
+  it('should expose inputs, sizes and the three projected slots without glass material', async () => {
     const fixture = TestBed.createComponent(ToolbarHostComponent);
     await fixture.whenStable();
 
@@ -55,7 +55,7 @@ describe('AhigToolbarComponent', () => {
     expect(root.classList.contains('ahig-toolbar--compact')).toBe(true);
     expect(root.classList.contains('ahig-toolbar--tinted')).toBe(true);
     expect(root.classList.contains('ahig-toolbar--nowrap')).toBe(true);
-    expect(root.getAttribute('data-glass-preset')).toBe('surface-capsule');
+    expect(root.getAttribute('data-glass-preset')).toBeNull();
 
     expect(el.querySelector('.ahig-toolbar__start')?.textContent).toContain('Início');
     const content = el.querySelector('.ahig-toolbar__content') as HTMLElement;
@@ -63,7 +63,7 @@ describe('AhigToolbarComponent', () => {
     expect(el.querySelector('.ahig-toolbar__end')?.textContent).toContain('Fim');
   });
 
-  it('should disable the glass material for the plain variant', async () => {
+  it('should apply the plain variant class', async () => {
     const fixture = TestBed.createComponent(AhigToolbarComponent);
     fixture.componentRef.setInput('variant', 'plain');
     fixture.componentRef.setInput('ariaLabel', 'Barra simples');
@@ -71,7 +71,7 @@ describe('AhigToolbarComponent', () => {
 
     const root = fixture.nativeElement.querySelector('.ahig-toolbar') as HTMLElement;
     expect(root.classList.contains('ahig-toolbar--plain')).toBe(true);
-    expect(root.getAttribute('data-glass-disabled')).toBe('true');
+    expect(root.getAttribute('data-glass-preset')).toBeNull();
     expect(root.getAttribute('aria-label')).toBe('Barra simples');
   });
 

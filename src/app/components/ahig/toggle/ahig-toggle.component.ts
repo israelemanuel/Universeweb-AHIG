@@ -4,6 +4,7 @@ import {
   DestroyRef,
   type ElementRef,
   booleanAttribute,
+  computed,
   forwardRef,
   inject,
   input,
@@ -60,11 +61,11 @@ import { SpotlightBorderDirective } from '../../../core/glass/spotlight-border.d
           <span
             #thumbEl
             class="ahig-toggle__thumb"
-            [class.ahig-toggle__thumb--pressing]="pressing()"
+            [class.ahig-toggle__thumb--pressing]="thumbGlassActive()"
             ahigGlass="control-thumb"
-            [ahigGlassDisabled]="!pressing()"
+            [ahigGlassDisabled]="!thumbGlassActive()"
             ahigGlassTint="var(--ahig-glass-rim-color)"
-            [ahigSpotlight]="!isDisabled() && !pressing()"
+            [ahigSpotlight]="!isDisabled() && !thumbGlassActive()"
             [ahigSpotlightRadius]="90"
           ></span>
         </span>
@@ -178,10 +179,12 @@ export class AhigToggleComponent implements ControlValueAccessor {
   readonly description = input<string>('');
   readonly ariaLabel = input<string | null>(null);
   readonly disabled = input(false, { transform: booleanAttribute });
+  readonly forceGlassThumb = input(false, { transform: booleanAttribute });
 
   readonly checked = model<boolean>(false);
 
   protected readonly pressing = signal(false);
+  protected readonly thumbGlassActive = computed(() => this.pressing() || this.forceGlassThumb());
   private readonly formDisabled = signal(false);
   private thumbAnim?: AhigAnimation;
 

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive';
+import { SpotlightBorderDirective } from '../../../core/glass/spotlight-border.directive';
 import { AhigIconComponent, type AhigIconName } from '../icon/ahig-icon.component';
 import { AhigToastItemDirective } from './ahig-toast-item.directive';
 import { AhigToastService, type AhigToast } from './ahig-toast.service';
@@ -18,7 +19,7 @@ import { AhigToastService, type AhigToast } from './ahig-toast.service';
  */
 @Component({
   selector: 'ahig-toast',
-  imports: [LiquidGlassDirective, AhigIconComponent, AhigToastItemDirective],
+  imports: [LiquidGlassDirective, SpotlightBorderDirective, AhigIconComponent, AhigToastItemDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ahig-toast-stack" role="region" [attr.aria-label]="ariaLabel()">
@@ -33,6 +34,8 @@ import { AhigToastService, type AhigToast } from './ahig-toast.service';
           aria-live="polite"
           aria-atomic="true"
           ahigGlass="surface-capsule"
+          ahigSpotlight
+          [ahigSpotlightRadius]="180"
           [ahigToastItem]="toast"
         >
           <span class="ahig-toast__icon" aria-hidden="true">
@@ -83,15 +86,19 @@ import { AhigToastService, type AhigToast } from './ahig-toast.service';
     .ahig-toast-stack {
       display: flex;
       flex-direction: column;
+      align-items: flex-end;
       gap: var(--ahig-space-2);
       width: 100%;
     }
 
     .ahig-toast {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: var(--ahig-space-2);
-      padding: var(--ahig-space-2) var(--ahig-space-2) var(--ahig-space-2) var(--ahig-space-3);
+      width: fit-content;
+      min-width: min(220px, 100%);
+      max-width: 100%;
+      padding: var(--ahig-space-1) var(--ahig-space-2) var(--ahig-space-1) var(--ahig-space-3);
       border-radius: var(--ahig-radius-capsule);
       color: var(--ahig-label-primary);
       pointer-events: auto;
@@ -115,33 +122,39 @@ import { AhigToastService, type AhigToast } from './ahig-toast.service';
     }
 
     .ahig-toast__icon {
+      position: relative;
+      z-index: 2;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
       width: var(--ahig-space-6);
       height: var(--ahig-space-6);
-      margin-block-start: 2px;
     }
 
     .ahig-toast__copy {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex: 1 1 auto;
       flex-direction: column;
-      gap: var(--ahig-space-1);
+      justify-content: center;
+      gap: 2px;
       min-width: 0;
+      padding-block: var(--ahig-space-1);
     }
 
     .ahig-toast__message {
       margin: 0;
       font-size: var(--ahig-font-size-footnote);
+      font-weight: var(--ahig-font-weight-medium);
       line-height: var(--ahig-line-height-footnote);
       overflow-wrap: anywhere;
     }
 
     .ahig-toast__action {
       align-self: flex-start;
-      min-height: var(--ahig-touch-target);
+      min-height: 28px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -155,18 +168,26 @@ import { AhigToastService, type AhigToast } from './ahig-toast.service';
     }
 
     .ahig-toast__close {
+      position: relative;
+      z-index: 2;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
       width: var(--ahig-touch-target);
       height: var(--ahig-touch-target);
-      margin: -2px;
+      margin: -4px -2px;
       border: 0;
       border-radius: var(--ahig-radius-circle);
       background: transparent;
       color: var(--ahig-label-secondary);
       cursor: pointer;
+    }
+
+    @media (pointer: coarse) {
+      .ahig-toast__action {
+        min-height: var(--ahig-touch-target);
+      }
     }
 
     .ahig-toast__close:hover,
@@ -180,6 +201,14 @@ import { AhigToastService, type AhigToast } from './ahig-toast.service';
         inset-inline: var(--ahig-space-3);
         inset-block-end: calc(var(--ahig-space-3) + var(--ahig-safe-bottom, 0px));
         width: auto;
+      }
+
+      .ahig-toast-stack {
+        align-items: stretch;
+      }
+
+      .ahig-toast {
+        width: 100%;
       }
     }
   `,

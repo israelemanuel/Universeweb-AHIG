@@ -88,8 +88,8 @@
 // a borda curva nítida com dispersão prismática (como no CodePen MYwrMNy)
 // -----------------------------------------------------------------------------
 @supports (backdrop-filter: url('#ahig-glass-probe')) {
-  [ahigGlass][data-glass-mode='full'],
-  .ahig-glass[data-glass-mode='full'] {
+  [ahigGlass][data-glass-mode='full']:not([data-glass-refraction='off']),
+  .ahig-glass[data-glass-mode='full']:not([data-glass-refraction='off']) {
     -webkit-backdrop-filter: blur(var(--ahig-glass-blur, 6px))
       saturate(var(--ahig-glass-saturate, 190%)) var(--ahig-glass-filter);
     backdrop-filter: blur(var(--ahig-glass-blur, 6px))
@@ -101,14 +101,18 @@
 // Fallback explícito (detectado em runtime e escrito pela diretiva)
 // -----------------------------------------------------------------------------
 [ahigGlass][data-glass-mode='fallback'],
-.ahig-glass[data-glass-mode='fallback'] {
-  -webkit-backdrop-filter: blur(var(--ahig-glass-blur, 20px)) saturate(var(--ahig-glass-saturate, 180%));
-  backdrop-filter: blur(var(--ahig-glass-blur, 20px)) saturate(var(--ahig-glass-saturate, 180%));
+.ahig-glass[data-glass-mode='fallback'],
+[ahigGlass][data-glass-refraction='off'],
+.ahig-glass[data-glass-refraction='off'] {
+  -webkit-backdrop-filter: blur(calc(var(--ahig-glass-blur, 8px) + 10px))
+    saturate(var(--ahig-glass-saturate, 180%));
+  backdrop-filter: blur(calc(var(--ahig-glass-blur, 8px) + 10px))
+    saturate(var(--ahig-glass-saturate, 180%));
 
   // O vidro sem refração ganha um reforço de cor para manter a leitura
   background-color: color-mix(
     in srgb,
-    var(--ahig-glass-tint-color) calc(var(--ahig-glass-tint-opacity, 0.5) * 100% + 6%),
+    var(--ahig-glass-tint-color) calc(var(--ahig-glass-tint-opacity, 0.5) * 100% + 12%),
     transparent
   );
 }
@@ -210,4 +214,19 @@ $ahig-preset-css: (
 // uma segunda refração sobre o blur do card.
 [data-glass-level='1'] [ahigGlass][data-glass-preset='surface-input'] {
   backdrop-filter: none;
+}
+
+// O preview do Studio precisa mostrar a refração mesmo quando o sistema está
+// no nível Seletivo (cards apenas com blur, inputs sem blur).
+[data-glass-preview='full'][ahigGlass][data-glass-preset]:not([data-glass-disabled='true']):not(
+    [data-glass-refraction='off']
+  ),
+[data-glass-preview='full']
+  [ahigGlass][data-glass-preset]:not([data-glass-disabled='true']):not(
+    [data-glass-refraction='off']
+  ) {
+  -webkit-backdrop-filter: blur(var(--ahig-glass-blur, 18px))
+    saturate(var(--ahig-glass-saturate, 190%)) var(--ahig-glass-filter);
+  backdrop-filter: blur(var(--ahig-glass-blur, 18px))
+    saturate(var(--ahig-glass-saturate, 190%)) var(--ahig-glass-filter);
 }

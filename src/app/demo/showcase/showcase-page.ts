@@ -5,6 +5,7 @@ import {
   DestroyRef,
   type ElementRef,
   PLATFORM_ID,
+  computed,
   inject,
   signal,
   viewChild,
@@ -103,6 +104,7 @@ import {
 import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
 
 type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'overlays' | 'advanced' | 'media' | 'surfaces' | 'material';
+type ShowcaseBackdropMode = 'default' | 'mesh' | 'stripes' | 'typography';
 
 function showcaseArtwork(
   title: string,
@@ -226,11 +228,25 @@ function showcaseArtwork(
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ahig-toast />
-    <div class="ahig-page showcase">
+    <div class="ahig-page showcase" [class.showcase--cards-hidden]="hideCardsActive()">
       <!-- Fundo dinâmico sutil para evidenciar a refração de todos os cards -->
-      <div class="showcase__backdrop" aria-hidden="true">
-        <span class="showcase__blob showcase__blob--1"></span>
-        <span class="showcase__blob showcase__blob--2"></span>
+      <div
+        class="showcase__backdrop"
+        [class.is-mesh]="effectiveBackdrop() === 'mesh'"
+        [class.is-stripes]="effectiveBackdrop() === 'stripes'"
+        [class.is-typography]="effectiveBackdrop() === 'typography'"
+        aria-hidden="true"
+      >
+        @if (effectiveBackdrop() === 'default') {
+          <span class="showcase__blob showcase__blob--1"></span>
+          <span class="showcase__blob showcase__blob--2"></span>
+        } @else if (effectiveBackdrop() === 'typography') {
+          <div class="showcase__backdrop-copy">
+            @for (line of backdropCopyLines; track $index) {
+              <span>{{ line }}</span>
+            }
+          </div>
+        }
       </div>
 
       <!-- Barra flutuante superior -->
@@ -302,6 +318,22 @@ function showcaseArtwork(
           [value]="category()"
           (valueChange)="setCategory($event)"
         />
+        @if (prefs.glassLevel() === 2) {
+          <div class="showcase__sim-controls">
+            <ahig-toggle
+              label="Ocultar cards de fundo"
+              [(checked)]="hideBackdropCards"
+            />
+            @if (hideBackdropCards()) {
+              <ahig-segmented-control
+                ariaLabel="Fundo de simulação"
+                [options]="backdropOptions"
+                [value]="backdropMode()"
+                (valueChange)="setBackdropMode($event)"
+              />
+            }
+          </div>
+        }
         @if (lastDialogResult() !== null) {
           <ahig-badge tone="success">Último diálogo: {{ lastDialogResult() }}%</ahig-badge>
         }
@@ -772,7 +804,7 @@ function showcaseArtwork(
               </ahig-button>
             </ahig-popover>
 
-            <div class="sc-context-zone" (contextmenu)="openContextMenu($event, ctxMenu)">
+            <div style="display:flex;align-items:center;gap:var(--ahig-space-2);min-height:var(--ahig-touch-target);padding:var(--ahig-space-3);border:1px dashed var(--ahig-separator);border-radius:var(--ahig-radius-card);color:var(--ahig-label-secondary);font-size:var(--ahig-font-size-footnote);cursor:context-menu" (contextmenu)="openContextMenu($event, ctxMenu)">
               <ahig-icon name="menu" [size]="18" />
               <span>Clique com o botão direito para abrir o menu de contexto</span>
             </div>
@@ -1189,7 +1221,19 @@ function showcaseArtwork(
           </article>
 
           <!-- 9. Navegação, Tabs, Header & Drawer (Passo 3) -->
-          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+          <article
+            class="showcase__card b-6"
+            ahigGlass="surface-card"
+            ahigSpotlight
+            [ahigElastic]="0.06"
+            ahigElasticScope="card"
+            [style.backdrop-filter]="prefs.glassLevel() === 1 ? 'none' : null"
+            [style.background-color]="
+              prefs.glassLevel() === 1
+                ? 'color-mix(in srgb, var(--ahig-glass-tint-color) 46%, transparent)'
+                : null
+            "
+          >
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-navigation-bar, tabs, sidebar & drawer</h2>
@@ -1362,6 +1406,42 @@ function showcaseArtwork(
       background: radial-gradient(circle, var(--ahig-success), transparent 68%);
     }
 
+    .showcase__backdrop.is-mesh {
+      background:
+        radial-gradient(circle at 18% 20%, var(--ahig-accent), transparent 42%),
+        radial-gradient(circle at 82% 30%, var(--ahig-warning), transparent 42%),
+        radial-gradient(circle at 46% 78%, var(--ahig-success), transparent 46%),
+        var(--ahig-background-secondary);
+    }
+
+    .showcase__backdrop.is-stripes {
+      background:
+        linear-gradient(90deg, var(--ahig-destructive) 2px, transparent 2px) 0 0 / 24px 24px,
+        linear-gradient(0deg, var(--ahig-accent) 2px, transparent 2px) 0 0 / 24px 24px,
+        var(--ahig-background-secondary);
+    }
+
+    .showcase__backdrop.is-typography {
+      background: var(--ahig-background-secondary);
+    }
+
+    .showcase__backdrop.is-mesh::before,
+    .showcase__backdrop.is-stripes::before,
+    .showcase__backdrop.is-typography::before {
+      display: none;
+    }
+
+    .showcase__backdrop-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding: 24px;
+      font: 700 var(--ahig-font-size-title3)/1.3 var(--ahig-font-sans);
+      color: var(--ahig-accent);
+      opacity: 0.42;
+      white-space: nowrap;
+    }
+
     :host-context([data-reduce-transparency='true']) .showcase__backdrop {
       display: none;
     }
@@ -1398,6 +1478,26 @@ function showcaseArtwork(
       .b-6 { grid-column: span 6; }
       .b-8 { grid-column: span 8; }
       .b-12 { grid-column: 1 / -1; }
+    }
+
+    .showcase__sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ahig-space-3);
+    }
+
+    .showcase--cards-hidden .showcase__card[ahigGlass] {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .showcase--cards-hidden .showcase__card::before,
+    .showcase--cards-hidden .showcase__card.ahig-spotlight::after {
+      display: none;
     }
 
     .showcase__card { display: flex; flex-direction: column; min-width: 0; gap: var(--ahig-space-3); padding: var(--ahig-space-4); border-radius: var(--ahig-radius-xl); contain: layout style; }
@@ -1439,7 +1539,33 @@ export class ShowcasePage {
     { value: 'material', label: 'Fallback M3' },
   ];
 
+  readonly backdropOptions: readonly AhigSegmentOption[] = [
+    { value: 'default', label: 'Suave' },
+    { value: 'mesh', label: 'Mesh' },
+    { value: 'stripes', label: 'Grades' },
+    { value: 'typography', label: 'Texto' },
+  ];
+
+  readonly backdropCopyLines: readonly string[] = [
+    'Liquid Glass · Core Animation · Fresnel Rim · Snell Refraction · AHIG · Liquid Glass ·',
+    'Backdrop Filter · Displacement Map R/G · Spring Physics · 120Hz GPU · Backdrop Filter ·',
+    'Safari Fallback · Reduce Transparency · Reduce Motion · Flexbox · Safari Fallback ·',
+    'Curvature Profile · Bevel Thickness · Chromatic RGB · Spotlight · Curvature Profile ·',
+    'Liquid Glass · Core Animation · Fresnel Rim · Snell Refraction · AHIG · Liquid Glass ·',
+    'Backdrop Filter · Displacement Map R/G · Spring Physics · 120Hz GPU · Backdrop Filter ·',
+    'Safari Fallback · Reduce Transparency · Reduce Motion · Flexbox · Safari Fallback ·',
+    'Curvature Profile · Bevel Thickness · Chromatic RGB · Spotlight · Curvature Profile ·',
+  ];
+
   readonly category = signal<ShowcaseCategory>('all');
+  readonly hideBackdropCards = signal(false);
+  readonly backdropMode = signal<ShowcaseBackdropMode>('mesh');
+  readonly hideCardsActive = computed(
+    () => this.prefs.glassLevel() === 2 && this.hideBackdropCards(),
+  );
+  readonly effectiveBackdrop = computed<ShowcaseBackdropMode>(() =>
+    this.hideCardsActive() ? this.backdropMode() : 'default',
+  );
   readonly sliderValue = signal(64);
   readonly searchQuery = signal('');
   readonly textareaNotes = signal('');
@@ -1533,6 +1659,10 @@ export class ShowcasePage {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.staggerAnim?.revert());
+  }
+
+  setBackdropMode(next: string): void {
+    this.backdropMode.set(next as ShowcaseBackdropMode);
   }
 
   setCategory(next: string): void {

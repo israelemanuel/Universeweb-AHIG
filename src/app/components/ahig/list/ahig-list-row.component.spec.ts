@@ -51,7 +51,8 @@ describe('AhigListRowComponent', () => {
     expect(list.getAttribute('aria-label')).toBe('Arquivos');
     expect(list.classList.contains('ahig-list--divided')).toBe(true);
     expect(list.classList.contains('ahig-list--dense')).toBe(true);
-    expect(list.getAttribute('data-glass-preset')).toBe('surface-card');
+    expect(list.getAttribute('data-glass-preset')).toBeNull();
+    expect(list.classList.contains('ahig-glass')).toBe(false);
 
     const rows = Array.from(el.querySelectorAll('[role="listitem"]')) as HTMLElement[];
     expect(rows.length).toBe(3);
@@ -88,7 +89,8 @@ describe('AhigListRowComponent', () => {
     expect(surface.getAttribute('aria-label')).toBe('Relatório');
     expect(surface.getAttribute('aria-pressed')).toBe('false');
     expect(row.hasAttribute('aria-label')).toBe(false);
-    expect(surface.getAttribute('data-glass-disabled')).toBe('true');
+    expect(surface.getAttribute('data-glass-preset')).toBeNull();
+    expect(surface.classList.contains('ahig-glass')).toBe(false);
 
     surface.click();
     await fixture.whenStable();
@@ -97,8 +99,8 @@ describe('AhigListRowComponent', () => {
     expect(host.presses()).toBe(1);
     expect(surface.getAttribute('aria-pressed')).toBe('true');
     expect(row.classList.contains('ahig-list-row--selected')).toBe(true);
-    expect(surface.getAttribute('data-glass-disabled')).toBeNull();
-    expect(surface.getAttribute('data-glass-preset')).toBe('surface-capsule');
+    expect(surface.classList.contains('ahig-list-row__surface--selected')).toBe(true);
+    expect(surface.getAttribute('data-glass-preset')).toBeNull();
 
     surface.click();
     await fixture.whenStable();

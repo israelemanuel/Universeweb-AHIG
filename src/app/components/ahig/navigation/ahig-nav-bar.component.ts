@@ -80,7 +80,6 @@ export type AhigNavMinimizeBehavior = 'never' | 'onScrollDown';
             #indicatorEl
             class="ahig-nb__pill"
             [class.ahig-nb__pill--ready]="indicatorVisible()"
-            ahigGlass="button-pill"
             ahigSpotlight
             [ahigSpotlightRadius]="140"
             aria-hidden="true"
@@ -161,6 +160,9 @@ export type AhigNavMinimizeBehavior = 'never' | 'onScrollDown';
     .ahig-nb__pill {
       position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none;
       border-radius: var(--ahig-radius-pill); opacity: 0;
+      background-color: color-mix(in srgb, var(--ahig-surface-elevated-solid) 92%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ahig-glass-rim-color) 42%, transparent);
+      box-shadow: var(--ahig-shadow-1);
       transition: opacity var(--ahig-duration-fast) var(--ahig-ease-out);
     }
 

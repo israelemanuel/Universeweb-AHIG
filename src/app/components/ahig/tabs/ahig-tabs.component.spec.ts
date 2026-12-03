@@ -33,6 +33,10 @@ describe('AhigTabComponent & AhigTabsComponent', () => {
     ) as HTMLButtonElement[];
     expect(buttons[0].getAttribute('aria-selected')).toBe('true');
 
+    const indicator = fixture.nativeElement.querySelector('.ahig-tab__indicator') as HTMLElement;
+    expect(indicator).toBeTruthy();
+    expect(indicator.classList.contains('ahig-glass')).toBe(false);
+
     buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     await fixture.whenStable();
 

@@ -63,8 +63,8 @@ export type AhigDrawerSize = 'sm' | 'md' | 'lg' | 'full';
           role="dialog"
           aria-modal="true"
           [attr.aria-label]="title() || ariaLabel()"
-          cdkTrapFocus
-          cdkTrapFocusAutoCapture
+          [cdkTrapFocus]="trapFocus()"
+          [cdkTrapFocusAutoCapture]="trapFocus()"
           ahigGlass="surface-sheet"
           ahigSpotlight
           [ahigSpotlightRadius]="260"
@@ -172,6 +172,7 @@ export class AhigDrawerComponent {
   readonly hasBackdrop = input(true, { transform: booleanAttribute });
   readonly closeOnBackdrop = input(true, { transform: booleanAttribute });
   readonly showClose = input(true, { transform: booleanAttribute });
+  readonly trapFocus = input(true, { transform: booleanAttribute });
 
   readonly closed = output<void>();
 

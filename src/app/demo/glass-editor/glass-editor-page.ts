@@ -1,4 +1,4 @@
-import { CdkDrag } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -24,6 +24,7 @@ import {
   type AhigSegmentOption,
 } from '../../components/ahig';
 import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
+import { AhigGlassEditorPreviewComponent } from './glass-editor-preview.component';
 import {
   DisplacementMapService,
   ElasticGlassDirective,
@@ -33,22 +34,123 @@ import {
   LiquidGlassDirective,
   NEUTRAL_DISPLACEMENT_MAP_DATA_URL,
   SpotlightBorderDirective,
-  getGlassPreset,
   glassObjectBoxScale,
+  type AhigMotionScope,
   type GlassCurvatureProfile,
-  type GlassGeometry,
   type GlassDisplacementMap,
+  type GlassGeometry,
   type GlassPreset,
   type GlassPresetId,
 } from '../../core/glass';
 
 type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
 
+interface StudioPreviewMeta {
+  readonly label: string;
+  readonly appliesTo: string;
+  readonly elasticScope: AhigMotionScope;
+  readonly wrapperElastic: boolean;
+}
+
+const STUDIO_PREVIEW_META: Record<GlassPresetId, StudioPreviewMeta> = {
+  'button-pill': {
+    label: 'ahig-button (pill)',
+    appliesTo: 'Todos os botões pill: glass, tinted, chip e pílulas ativas.',
+    elasticScope: 'control',
+    wrapperElastic: false,
+  },
+  'button-icon': {
+    label: 'ahig-button ([icon])',
+    appliesTo: 'Todos os botões circulares de ícone.',
+    elasticScope: 'control',
+    wrapperElastic: false,
+  },
+  'control-thumb': {
+    label: 'Controle (thumb)',
+    appliesTo: 'Thumbs de toggle e slider durante pressão/arraste.',
+    elasticScope: 'control',
+    wrapperElastic: false,
+  },
+  'surface-capsule': {
+    label: 'Cápsula',
+    appliesTo: 'Segmented control, toolbars compactas, badges e toasts.',
+    elasticScope: 'control',
+    wrapperElastic: true,
+  },
+  'surface-tab-bar': {
+    label: 'Barra de abas',
+    appliesTo: 'Barras de abas flutuantes.',
+    elasticScope: 'tab',
+    wrapperElastic: true,
+  },
+  'surface-bar': {
+    label: 'Barra',
+    appliesTo: 'Navigation bar e toolbars estruturais.',
+    elasticScope: 'other',
+    wrapperElastic: true,
+  },
+  'surface-sidebar': {
+    label: 'Sidebar',
+    appliesTo: 'Painéis laterais e navegação estrutural.',
+    elasticScope: 'card',
+    wrapperElastic: true,
+  },
+  'surface-card': {
+    label: 'Card',
+    appliesTo: 'Cards, listas, accordions e containers de superfície.',
+    elasticScope: 'card',
+    wrapperElastic: true,
+  },
+  'surface-input': {
+    label: 'Campo / Select',
+    appliesTo: 'Text fields, search field, textarea, select e date picker.',
+    elasticScope: 'control',
+    wrapperElastic: true,
+  },
+  'surface-sheet': {
+    label: 'Sheet',
+    appliesTo: 'Bottom sheets, action sheets e drawers.',
+    elasticScope: 'drawer',
+    wrapperElastic: true,
+  },
+  'surface-popover': {
+    label: 'Popover',
+    appliesTo: 'Popovers, menus e context menus.',
+    elasticScope: 'overlay',
+    wrapperElastic: true,
+  },
+  'surface-modal': {
+    label: 'Modal',
+    appliesTo: 'Dialogs, lightbox e confirm dialogs.',
+    elasticScope: 'overlay',
+    wrapperElastic: true,
+  },
+  'overlay-control': {
+    label: 'Overlay control',
+    appliesTo: 'Botões de navegação sobre carousel e lightbox.',
+    elasticScope: 'overlay',
+    wrapperElastic: false,
+  },
+  'media-control-circle': {
+    label: 'Media control (circle)',
+    appliesTo: 'Play/pause, skip e controles circulares do media box.',
+    elasticScope: 'player',
+    wrapperElastic: false,
+  },
+  'media-control-capsule': {
+    label: 'Media control (capsule)',
+    appliesTo: 'Rate, badge e dock de controles do player.',
+    elasticScope: 'player',
+    wrapperElastic: false,
+  },
+};
+
 @Component({
   selector: 'ahig-glass-editor-page',
   imports: [
     RouterLink,
     CdkDrag,
+    CdkDragHandle,
     ElasticGlassDirective,
     LiquidGlassDirective,
     SpotlightBorderDirective,
@@ -61,6 +163,7 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
     AhigSliderComponent,
     AhigToggleComponent,
     AhigDemoBadgeComponent,
+    AhigGlassEditorPreviewComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -118,6 +221,12 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
               [value]="wallpaper()"
               (valueChange)="setWallpaper($event)"
             />
+          </div>
+
+          <!-- Metadados do preset selecionado -->
+          <div class="studio__editing-meta">
+            <strong>Editando: {{ previewMeta().label }}</strong>
+            <span>{{ previewMeta().appliesTo }}</span>
           </div>
 
           <!-- SVG Filter local exclusivo do Studio para preview em tempo real -->
@@ -210,7 +319,7 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
               </div>
             </div>
 
-            <!-- Superfície de teste arrastável + elasticidade líquida -->
+            <!-- Componente real do preset selecionado + arraste livre sobre o palco -->
             <div class="studio__preview-samples">
               <div
                 #previewDrag="cdkDrag"
@@ -219,26 +328,25 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
                 class="studio__drag-wrap"
               >
                 <div
-                  class="studio__glass-sample studio__glass-sample--card"
-                  [ahigGlass]="livePreset()"
-                  ahigGlassFilter="url(#ahig-studio-live-filter)"
-                  [ahigGlassRadius]="sampleRadius()"
-                  ahigSpotlight
-                  [ahigElastic]="elasticity()"
-                  ahigElasticScope="card"
+                  class="studio__drag-frame"
+                  [ahigElastic]="previewMeta().wrapperElastic ? elasticity() : 0"
+                  [ahigElasticScope]="previewMeta().elasticScope"
                 >
-                  <span class="studio__sample-kicker">{{ geometry() }} · {{ curvature() }} · arraste ou role</span>
-                  <strong class="studio__sample-title">Refração nas 4 bordas, centro nítido</strong>
-                  <p class="studio__sample-desc">
-                    Arraste este card pela cena ou role o fundo; Reduzir Movimento desativa a elasticidade.
-                  </p>
-                  <div class="studio__sample-actions">
-                    <ahig-button variant="prominent" size="compact">Ação Principal</ahig-button>
-                    <ahig-button variant="glass" size="compact">Secundária</ahig-button>
-                    <ahig-button icon size="compact" variant="tinted" ariaLabel="Ícone exemplo">
-                      <ahig-icon name="sparkles" [size]="15" />
-                    </ahig-button>
-                  </div>
+                  <button
+                    type="button"
+                    cdkDragHandle
+                    class="studio__drag-handle"
+                    aria-label="Arrastar preview sobre o fundo"
+                  >
+                    <ahig-icon name="layers" [size]="13" />
+                    <span>Arraste pela cena ou role o fundo</span>
+                  </button>
+
+                  <ahig-glass-editor-preview
+                    [presetId]="presetId()"
+                    [livePreset]="livePreset()"
+                    [glassLevel]="prefs.glassLevel()"
+                  />
                 </div>
               </div>
             </div>
@@ -466,7 +574,6 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
     .studio__controls-head,
     .studio__brand,
     .studio__nav,
-    .studio__sample-actions,
     .studio__preset-chips {
       display: flex;
       flex-wrap: wrap;
@@ -505,7 +612,6 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
     .studio__stage,
     .studio__controls,
     .studio__bg-copy,
-    .studio__glass-sample--card,
     .studio__map-meta,
     .studio__a11y-toggles,
     .studio__group,
@@ -520,14 +626,12 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
       gap: 2px;
     }
 
-    .studio__title,
-    .studio__sample-title {
+    .studio__title {
       font-size: var(--ahig-font-size-title3);
     }
 
     .studio__subtitle,
     .studio__map-meta,
-    .studio__sample-desc,
     .studio__label {
       font-size: var(--ahig-font-size-caption1);
       color: var(--ahig-label-secondary);
@@ -575,8 +679,8 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
       display: flex;
       place-items: center;
       place-content: center;
-      height: clamp(320px, 42dvh, 430px);
-      padding: 24px;
+      min-height: clamp(360px, 48dvh, 480px);
+      padding: 20px;
       border-radius: var(--ahig-radius-lg);
       overflow: hidden;
       background: var(--ahig-background-secondary);
@@ -617,6 +721,23 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
       opacity: 0.48;
     }
 
+    .studio__editing-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .studio__editing-meta strong {
+      font-size: var(--ahig-font-size-footnote);
+      color: var(--ahig-label-primary);
+    }
+
+    .studio__editing-meta span {
+      font-size: var(--ahig-font-size-caption1);
+      color: var(--ahig-label-secondary);
+    }
+
     .studio__preview-samples {
       position: relative;
       z-index: 1;
@@ -627,26 +748,36 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
     }
 
     .studio__drag-wrap {
-      max-width: 420px;
+      max-width: 480px;
       width: 100%;
       pointer-events: auto;
+    }
+
+    .studio__drag-frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .studio__drag-handle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--ahig-radius-pill);
+      border: 1px solid color-mix(in srgb, var(--ahig-glass-rim-color) 40%, var(--ahig-separator));
+      background: color-mix(in srgb, var(--ahig-surface-elevated) 82%, transparent);
+      color: var(--ahig-label-secondary);
+      font-size: var(--ahig-font-size-caption2);
+      font-weight: 600;
       cursor: grab;
       touch-action: none;
     }
 
-    .studio__drag-wrap:active {
+    .studio__drag-handle:active {
       cursor: grabbing;
-    }
-
-    .studio__glass-sample--card {
-      width: 100%;
-      padding: 20px;
-    }
-
-    .studio__sample-kicker {
-      font: 600 var(--ahig-font-size-caption2)/1 var(--ahig-font-mono);
-      text-transform: uppercase;
-      color: var(--ahig-accent);
     }
 
     .studio__map-card,
@@ -699,6 +830,7 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
       color: var(--ahig-accent);
       font-weight: 600;
     }
+
   `,
 })
 export class GlassEditorPage {
@@ -763,6 +895,25 @@ export class GlassEditorPage {
     glassObjectBoxScale(this.displacementScale(), this.chromaticAberration(), -1),
   );
 
+  readonly previewMeta = computed<StudioPreviewMeta>(() => STUDIO_PREVIEW_META[this.presetId()]);
+
+  readonly resolvedRadius = computed(() => {
+    const base = this.presetOverrides.effectivePreset(this.presetId());
+    if (this.geometry() === base.geometry) {
+      return base.radius;
+    }
+
+    switch (this.geometry()) {
+      case 'pill':
+      case 'capsule-bar':
+        return '999px';
+      case 'circle':
+        return '50%';
+      default:
+        return base.radius;
+    }
+  });
+
   readonly livePreset = computed<GlassPreset>(() => {
     const base = this.presetOverrides.effectivePreset(this.presetId());
     return {
@@ -778,20 +929,8 @@ export class GlassEditorPage {
       saturate: this.saturate(),
       tintOpacity: this.tintOpacity(),
       rimAngle: this.rimAngle(),
-      radius: this.sampleRadius(),
+      radius: this.resolvedRadius(),
     };
-  });
-
-  readonly sampleRadius = computed(() => {
-    switch (this.geometry()) {
-      case 'pill':
-      case 'capsule-bar':
-        return '999px';
-      case 'circle':
-        return '32px';
-      default:
-        return '22px';
-    }
   });
 
   readonly generatedDataUrl = computed(() => {
@@ -896,6 +1035,7 @@ export class GlassEditorPage {
       edgeSoftness: Number(this.edgeSoftness().toFixed(3)),
       displacementScale: this.displacementScale(),
       noise: Number(this.noise().toFixed(3)),
+      chromaticAberration: Number(this.chromaticAberration().toFixed(3)),
       blur: this.blur(),
       saturate: this.saturate(),
       tintOpacity: Number(this.tintOpacity().toFixed(3)),

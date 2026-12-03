@@ -68,7 +68,6 @@ export interface AhigSegmentOption {
             <span
               #pillEl
               class="ahig-seg__pill"
-              ahigGlass="button-pill"
               ahigSpotlight
               [ahigSpotlightRadius]="140"
               aria-hidden="true"
@@ -153,7 +152,8 @@ export interface AhigSegmentOption {
       position: absolute;
       inset: 0;
       border-radius: var(--ahig-radius-pill);
-      background-color: var(--ahig-surface-elevated);
+      background-color: color-mix(in srgb, var(--ahig-surface-elevated-solid) 92%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ahig-glass-rim-color) 42%, transparent);
       box-shadow: var(--ahig-shadow-1);
       z-index: 0;
       pointer-events: none;

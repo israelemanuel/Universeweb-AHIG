@@ -10,7 +10,6 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { LiquidGlassDirective } from '../../../core/glass/liquid-glass.directive';
 import { SpotlightBorderDirective } from '../../../core/glass/spotlight-border.directive';
 import { AhigBadgeComponent } from '../badge/ahig-badge.component';
 import { AhigIconComponent, type AhigIconName } from '../icon/ahig-icon.component';
@@ -37,7 +36,7 @@ let nextTabId = 0;
  */
 @Component({
   selector: 'ahig-tab',
-  imports: [LiquidGlassDirective, SpotlightBorderDirective, AhigBadgeComponent, AhigIconComponent],
+  imports: [SpotlightBorderDirective, AhigBadgeComponent, AhigIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
@@ -62,9 +61,7 @@ let nextTabId = 0;
           class="ahig-tab__indicator"
           [class.ahig-tab__indicator--capsule]="isCapsule()"
           [attr.data-flip-id]="flipIndicatorId()"
-          [ahigGlass]="'button-pill'"
-          [ahigGlassDisabled]="!isCapsule()"
-          ahigSpotlight
+          [ahigSpotlight]="isCapsule()"
           [ahigSpotlightRadius]="140"
           aria-hidden="true"
         ></span>
@@ -111,7 +108,13 @@ let nextTabId = 0;
       background-color: var(--ahig-accent); pointer-events: none; z-index: 0;
     }
 
-    .ahig-tab__indicator--capsule { inset: 0; height: 100%; background: transparent; }
+    .ahig-tab__indicator--capsule {
+      inset: 0;
+      height: 100%;
+      background-color: color-mix(in srgb, var(--ahig-surface-elevated-solid) 92%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ahig-glass-rim-color) 42%, transparent);
+      box-shadow: var(--ahig-shadow-1);
+    }
     .ahig-tab__content { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; }
   `,
 })

@@ -1,6 +1,6 @@
 import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -48,16 +48,19 @@ let nextPopoverId = 0;
  */
 @Component({
   selector: 'ahig-popover',
-  imports: [LiquidGlassDirective, SpotlightBorderDirective],
+  imports: [NgTemplateOutlet, LiquidGlassDirective, SpotlightBorderDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.ahig-popover-host--inline]': 'inline()',
+  },
   template: `
     <ng-template #panelTemplate>
       <div
         #panel
         class="ahig-popover"
         [attr.id]="popoverId"
-        role="dialog"
-        tabindex="-1"
+        [attr.role]="inline() ? 'region' : 'dialog'"
+        [attr.tabindex]="inline() ? null : -1"
         [attr.aria-label]="ariaLabel()"
         ahigGlass="surface-popover"
         ahigSpotlight
@@ -67,10 +70,18 @@ let nextPopoverId = 0;
         <div class="ahig-popover__content"><ng-content /></div>
       </div>
     </ng-template>
+
+    @if (inline()) {
+      <ng-container *ngTemplateOutlet="panelTemplate" />
+    }
   `,
   styles: `
     :host {
       display: none;
+    }
+
+    :host(.ahig-popover-host--inline) {
+      display: block;
     }
 
     :host([hidden]) {
@@ -127,6 +138,9 @@ export class AhigPopoverComponent {
 
   /** `false` mantém o painel aberto ao clicar no backdrop. */
   readonly closeOnOutsideClick = input(true, { transform: booleanAttribute });
+
+  /** Renderiza o painel inline sem abrir via CDK Overlay (útil em previews). */
+  readonly inline = input(false, { transform: booleanAttribute });
 
   /** Emitido depois que o painel é fechado e removido do DOM. */
   readonly closed = output<void>();

@@ -40,6 +40,11 @@ describe('AhigToast', () => {
     expect(status).toBeTruthy();
     expect(status.textContent).toContain('Item salvo');
     expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.getAttribute('data-glass-preset')).toBe('surface-capsule');
+    expect(status.getAttribute('data-glass-refraction')).toBeNull();
+    expect(status.style.getPropertyValue('--ahig-glass-filter')).toBe(
+      'url("#ahig-glass-surface-capsule")',
+    );
 
     const actionButton = Array.from(status.querySelectorAll('button')).find((button) =>
       button.textContent?.includes('Desfazer'),
