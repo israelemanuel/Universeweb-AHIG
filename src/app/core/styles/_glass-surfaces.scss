@@ -98,23 +98,90 @@
 }
 
 // -----------------------------------------------------------------------------
-// Fallback explícito (detectado em runtime e escrito pela diretiva)
+// Fallback explícito (Safari/Firefox ou refração desligada):
+// - Sem `calc()` dentro de `blur()` (WebKit rejeita/anula `-webkit-backdrop-filter`);
+// - `--ahig-glass-fallback-blur` evita conflito com `--ahig-glass-blur` inline;
+// - Centro limpo e translúcido para o backdrop-filter aparecer (brilho concentrado
+//   na borda e em `box-shadow` `inset`).
 // -----------------------------------------------------------------------------
-[ahigGlass][data-glass-mode='fallback'],
-.ahig-glass[data-glass-mode='fallback'],
-[ahigGlass][data-glass-refraction='off'],
-.ahig-glass[data-glass-refraction='off'] {
-  -webkit-backdrop-filter: blur(calc(var(--ahig-glass-blur, 8px) + 10px))
-    saturate(var(--ahig-glass-saturate, 180%));
-  backdrop-filter: blur(calc(var(--ahig-glass-blur, 8px) + 10px))
-    saturate(var(--ahig-glass-saturate, 180%));
+[ahigGlass]:where([data-glass-mode='fallback'], [data-glass-refraction='off']):where(
+    :not([data-glass-disabled='true'])
+  ),
+.ahig-glass:where([data-glass-mode='fallback'], [data-glass-refraction='off']):where(
+    :not([data-glass-disabled='true'])
+  ) {
+  -webkit-backdrop-filter: blur(var(--ahig-glass-fallback-blur, 16px))
+    saturate(var(--ahig-glass-saturate, 200%));
+  backdrop-filter: blur(var(--ahig-glass-fallback-blur, 16px))
+    saturate(var(--ahig-glass-saturate, 200%));
 
-  // O vidro sem refração ganha um reforço de cor para manter a leitura
   background-color: color-mix(
     in srgb,
-    var(--ahig-glass-tint-color) calc(var(--ahig-glass-tint-opacity, 0.5) * 100% + 12%),
+    var(--ahig-glass-tint-color) calc(var(--ahig-glass-tint-opacity, 0.28) * 100%),
     transparent
   );
+  box-shadow:
+    inset 0 1px 0.5px color-mix(in srgb, var(--ahig-glass-highlight) 48%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, var(--ahig-glass-edge-shadow) 28%, transparent),
+    var(--ahig-glass-shadow);
+}
+
+[ahigGlass][data-glass-mode='fallback']:not([data-glass-disabled='true'])::before,
+.ahig-glass[data-glass-mode='fallback']:not([data-glass-disabled='true'])::before {
+  background:
+    linear-gradient(
+      var(--ahig-glass-rim-angle, 135deg),
+      color-mix(in srgb, var(--ahig-glass-highlight) 14%, transparent) 0%,
+      color-mix(in srgb, var(--ahig-glass-highlight) 3%, transparent) 28%,
+      transparent 54%,
+      color-mix(in srgb, var(--ahig-glass-highlight) 8%, transparent) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ahig-glass-highlight) 22%, transparent),
+    inset 1px 1px 0 color-mix(
+      in srgb,
+      var(--ahig-accent) calc(var(--ahig-glass-chromatic, 0.25) * 28%),
+      transparent
+    ),
+    inset -1px -1px 0 color-mix(
+      in srgb,
+      var(--ahig-warning) calc(var(--ahig-glass-chromatic, 0.25) * 18%),
+      transparent
+    );
+}
+
+// Controles circulares/gotas no fallback: borda luminosa sem ofuscar o centro
+[ahigGlass][data-glass-mode='fallback']:is(
+    [data-glass-preset='button-icon'],
+    [data-glass-preset='control-thumb'],
+    [data-glass-preset='overlay-control'],
+    [data-glass-preset='media-control-circle']
+  ):not([data-glass-disabled='true']) {
+  --ahig-glass-fallback-blur: 14px;
+  box-shadow:
+    inset 0 1.5px 1px color-mix(in srgb, var(--ahig-glass-highlight) 62%, transparent),
+    inset 0 -1px 1.5px color-mix(in srgb, var(--ahig-glass-edge-shadow) 32%, transparent),
+    var(--ahig-glass-shadow);
+}
+
+[ahigGlass][data-glass-mode='fallback']:is(
+    [data-glass-preset='button-icon'],
+    [data-glass-preset='control-thumb'],
+    [data-glass-preset='overlay-control'],
+    [data-glass-preset='media-control-circle']
+  ):not([data-glass-disabled='true'])::before {
+  background:
+    radial-gradient(
+      circle at 30% 22%,
+      color-mix(in srgb, var(--ahig-glass-highlight) 18%, transparent) 0%,
+      transparent 54%
+    ),
+    linear-gradient(
+      var(--ahig-glass-rim-angle, 135deg),
+      color-mix(in srgb, var(--ahig-glass-highlight) 16%, transparent) 0%,
+      transparent 44%,
+      color-mix(in srgb, var(--ahig-glass-highlight) 10%, transparent) 100%
+    );
 }
 
 // -----------------------------------------------------------------------------
@@ -205,28 +272,50 @@ $ahig-preset-css: (
   background-color: var(--ahig-glass-solid-background);
 }
 
+[data-glass-level='0'] [ahigGlass]::before,
+[data-glass-level='0'] .ahig-glass::before {
+  display: none;
+}
+
 // 1 — seletivo: cards apenas com background blur (sem SVG/refração).
 [data-glass-level='1'] [ahigGlass][data-glass-preset='surface-card'] {
+  -webkit-backdrop-filter: blur(var(--ahig-glass-blur, 18px));
   backdrop-filter: blur(var(--ahig-glass-blur, 18px));
 }
 
 // Campos e selects: no nível seletivo usam apenas o tint/superfície, evitando
 // uma segunda refração sobre o blur do card.
 [data-glass-level='1'] [ahigGlass][data-glass-preset='surface-input'] {
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-// O preview do Studio precisa mostrar a refração mesmo quando o sistema está
-// no nível Seletivo (cards apenas com blur, inputs sem blur).
-[data-glass-preview='full'][ahigGlass][data-glass-preset]:not([data-glass-disabled='true']):not(
-    [data-glass-refraction='off']
-  ),
+// O preview do Studio precisa mostrar o efeito mesmo quando o sistema está
+// no nível Seletivo (no Safari/Firefox sem url(#svg) para não invalidar o blur).
+[data-glass-preview='full'][ahigGlass][data-glass-preset][data-glass-mode='fallback']:not(
+    [data-glass-disabled='true']
+  ):not([data-glass-refraction='off']),
 [data-glass-preview='full']
-  [ahigGlass][data-glass-preset]:not([data-glass-disabled='true']):not(
+  [ahigGlass][data-glass-preset][data-glass-mode='fallback']:not([data-glass-disabled='true']):not(
     [data-glass-refraction='off']
   ) {
-  -webkit-backdrop-filter: blur(var(--ahig-glass-blur, 18px))
-    saturate(var(--ahig-glass-saturate, 190%)) var(--ahig-glass-filter);
-  backdrop-filter: blur(var(--ahig-glass-blur, 18px))
-    saturate(var(--ahig-glass-saturate, 190%)) var(--ahig-glass-filter);
+  -webkit-backdrop-filter: blur(var(--ahig-glass-fallback-blur, 16px))
+    saturate(var(--ahig-glass-saturate, 200%));
+  backdrop-filter: blur(var(--ahig-glass-fallback-blur, 16px))
+    saturate(var(--ahig-glass-saturate, 200%));
+}
+
+@supports (backdrop-filter: url('#ahig-glass-probe')) {
+  [data-glass-preview='full'][ahigGlass][data-glass-preset][data-glass-mode='full']:not(
+      [data-glass-disabled='true']
+    ):not([data-glass-refraction='off']),
+  [data-glass-preview='full']
+    [ahigGlass][data-glass-preset][data-glass-mode='full']:not([data-glass-disabled='true']):not(
+      [data-glass-refraction='off']
+    ) {
+    -webkit-backdrop-filter: blur(var(--ahig-glass-blur, 18px))
+      saturate(var(--ahig-glass-saturate, 190%)) var(--ahig-glass-filter);
+    backdrop-filter: blur(var(--ahig-glass-blur, 18px))
+      saturate(var(--ahig-glass-saturate, 190%)) var(--ahig-glass-filter);
+  }
 }

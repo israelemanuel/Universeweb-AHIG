@@ -1057,7 +1057,6 @@ function showcaseArtwork(
               <header
                 class="sc-scroll__header"
                 ahigGlass="surface-bar"
-                ahigSpotlight
                 [ahigScrollHide]="true"
                 ahigScrollHideContainer="#showcase-scroll-demo"
               >

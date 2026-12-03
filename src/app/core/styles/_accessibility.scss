@@ -58,6 +58,11 @@
     @include ahig-glass-off;
   }
 
+  [ahigGlass]::before,
+  .ahig-glass::before {
+    display: none;
+  }
+
   // O glow especular deixa de usar blend aditivo (que "estoura" o contraste)
   .ahig-spotlight::after {
     mix-blend-mode: normal;
@@ -71,6 +76,11 @@
 [data-reduce-transparency='true'] [ahigGlass],
 [data-reduce-transparency='true'] .ahig-glass {
   @include ahig-glass-off;
+}
+
+[data-reduce-transparency='true'] [ahigGlass]::before,
+[data-reduce-transparency='true'] .ahig-glass::before {
+  display: none;
 }
 
 [data-reduce-transparency='true'] .ahig-spotlight::after {

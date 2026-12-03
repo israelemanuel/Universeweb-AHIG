@@ -214,15 +214,19 @@ export class GlassPreferencesService {
     this.config.defaultColorScheme,
   );
   private readonly spotlightSignal = signal<boolean>(this.config.defaultSpotlight);
-  private readonly glassLevelSignal = signal<AhigGlassLevel>(this.config.defaultGlassLevel);
+  private readonly manualGlassLevel = signal<AhigGlassLevel | null>(null);
 
   private readonly readySignal = signal(false);
 
   // --- Estado público (readonly) --------------------------------------------
   /** Transparência reduzida efetiva (manual OU sistema). */
-  readonly reduceTransparency: Signal<boolean> = computed(
-    () => this.manualReduceTransparency() ?? this.systemReduceTransparency(),
-  );
+  readonly reduceTransparency: Signal<boolean> = computed(() => {
+    const manual = this.manualReduceTransparency();
+    if (manual !== null) return manual;
+    const manualLevel = this.manualGlassLevel();
+    if (manualLevel !== null) return manualLevel === 0;
+    return this.systemReduceTransparency();
+  });
 
   /**
    * Nível efetivo de movimento (manual ou sistema). No sistema com
@@ -259,7 +263,12 @@ export class GlassPreferencesService {
   readonly spotlightEnabled: Signal<boolean> = this.spotlightSignal.asReadonly();
 
   /** Grau efetivo do efeito de vidro. */
-  readonly glassLevel: Signal<AhigGlassLevel> = this.glassLevelSignal.asReadonly();
+  readonly glassLevel: Signal<AhigGlassLevel> = computed(() => {
+    if (this.manualReduceTransparency() === true) return 0;
+    const manual = this.manualGlassLevel();
+    if (manual !== null) return manual;
+    return this.systemReduceTransparency() ? 0 : this.config.defaultGlassLevel;
+  });
 
   /** `true` depois que o cliente leu matchMedia/storage e sincronizou o DOM. */
   readonly ready: Signal<boolean> = this.readySignal.asReadonly();
@@ -271,7 +280,7 @@ export class GlassPreferencesService {
       this.manualMotionLevel() !== null ||
       this.colorSchemePreferenceSignal() !== 'system' ||
       this.spotlightSignal() !== this.config.defaultSpotlight ||
-      this.glassLevelSignal() !== this.config.defaultGlassLevel,
+      this.manualGlassLevel() !== null,
   );
 
   private mediaCleanups: Array<() => void> = [];
@@ -349,7 +358,8 @@ export class GlassPreferencesService {
   /** Define o grau do efeito de vidro (0 flat, 1 seletivo, 2 completo). */
   setGlassLevel(level: AhigGlassLevel): void {
     const next = Math.min(2, Math.max(0, Math.trunc(level))) as AhigGlassLevel;
-    this.glassLevelSignal.set(next);
+    this.manualGlassLevel.set(next);
+    this.manualReduceTransparency.set(null);
     this.persist();
   }
 
@@ -359,7 +369,7 @@ export class GlassPreferencesService {
     this.manualMotionLevel.set(null);
     this.colorSchemePreferenceSignal.set('system');
     this.spotlightSignal.set(this.config.defaultSpotlight);
-    this.glassLevelSignal.set(this.config.defaultGlassLevel);
+    this.manualGlassLevel.set(null);
     this.removePersisted();
   }
 
@@ -497,7 +507,7 @@ export class GlassPreferencesService {
       }
 
       if (parsed.glassLevel === 0 || parsed.glassLevel === 1 || parsed.glassLevel === 2) {
-        this.glassLevelSignal.set(parsed.glassLevel);
+        this.manualGlassLevel.set(parsed.glassLevel);
       }
     } catch {
       // Storage bloqueado (modo privado / política) — segue com defaults.
@@ -519,7 +529,7 @@ export class GlassPreferencesService {
       colorScheme: this.colorSchemePreferenceSignal(),
       reduceTransparency: this.manualReduceTransparency(),
       motionLevel: this.manualMotionLevel(),
-      glassLevel: this.glassLevelSignal(),
+      glassLevel: this.manualGlassLevel() ?? undefined,
       reduceMotion: this.reduceMotion(),
       spotlight: this.spotlightSignal(),
     };

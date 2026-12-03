@@ -118,14 +118,9 @@
     }
 
     .mb-btn[data-glass-mode='fallback'],
-    .mb-pill[data-glass-mode='fallback'] {
-      --ahig-glass-blur: 18px;
-      --ahig-glass-tint-opacity: 0.28;
-      background-image: radial-gradient(
-        circle at 32% 24%,
-        color-mix(in srgb, var(--ahig-glass-highlight) 32%, transparent),
-        transparent 62%
-      );
+    .mb-pill[data-glass-mode='fallback'],
+    .mb-dock[data-glass-mode='fallback'] {
+      --ahig-glass-fallback-blur: 10px;
     }
 
     .mb-btn, .mb-pill {

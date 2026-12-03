@@ -452,7 +452,7 @@ hr {
   height: 220px;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--ahig-glass-rim-color);
+  border: 1px solid var(--ahig-separator);
   border-radius: var(--ahig-radius-card);
   background: color-mix(in srgb, var(--ahig-fill-quaternary) 62%, transparent);
 }
@@ -467,7 +467,15 @@ hr {
   gap: var(--ahig-space-3);
   min-height: var(--ahig-touch-target);
   padding-inline: var(--ahig-space-4);
+  border: 0;
+  border-block-end: 1px solid var(--ahig-separator);
+  border-radius: 0;
+  box-shadow: none;
   font-size: var(--ahig-font-size-footnote);
+}
+
+.sc-scroll__header::before {
+  box-shadow: none;
 }
 
 .sc-scroll__header strong {

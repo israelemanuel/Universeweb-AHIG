@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AHIG_GLASS_PREVIEW_SCOPE } from './glass-preview-scope';
@@ -91,5 +92,55 @@ describe('LiquidGlassDirective preview scope', () => {
     await fixture.whenStable();
 
     expect(matching.style.getPropertyValue('--ahig-glass-blur')).toBe('22px');
+  });
+});
+
+@Component({
+  imports: [LiquidGlassDirective],
+  template: `<div id="safari-probe" ahigGlass="button-pill"></div>`,
+})
+class SafariProbeHostComponent {}
+
+describe('LiquidGlassDirective cross-browser mode detection', () => {
+  it('should force fallback mode on Safari/WebKit even when CSS.supports parses url()', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SafariProbeHostComponent],
+    }).compileComponents();
+
+    const doc = TestBed.inject(DOCUMENT);
+    const view = doc.defaultView;
+    const originalCss = view?.CSS;
+    const originalUa = view?.navigator?.userAgent;
+
+    if (view) {
+      Object.defineProperty(view, 'CSS', {
+        configurable: true,
+        value: {
+          supports: (prop: string, value?: string) =>
+            prop === 'backdrop-filter' && Boolean(value?.includes('url(')),
+        },
+      });
+      Object.defineProperty(view.navigator, 'userAgent', {
+        configurable: true,
+        value:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
+      });
+    }
+
+    try {
+      const fixture = TestBed.createComponent(SafariProbeHostComponent);
+      await fixture.whenStable();
+
+      const el = fixture.nativeElement.querySelector('#safari-probe') as HTMLElement;
+      expect(el.getAttribute('data-glass-mode')).toBe('fallback');
+    } finally {
+      if (view) {
+        Object.defineProperty(view, 'CSS', { configurable: true, value: originalCss });
+        Object.defineProperty(view.navigator, 'userAgent', {
+          configurable: true,
+          value: originalUa,
+        });
+      }
+    }
   });
 });

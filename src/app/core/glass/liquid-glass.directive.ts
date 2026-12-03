@@ -227,18 +227,37 @@ export class LiquidGlassDirective implements OnInit {
       return;
     }
 
-    const view = this.document.defaultView;
-    const css = view?.CSS;
-
-    const supportsUrlFilters =
-      typeof css?.supports === 'function' &&
-      css.supports('backdrop-filter', 'url("#ahig-glass-probe")');
+    const supportsUrlFilters = this.supportsBackdropUrlFilters(this.document.defaultView);
 
     this.renderer.setAttribute(
       this.elementRef.nativeElement,
       'data-glass-mode',
       supportsUrlFilters ? 'full' : 'fallback',
     );
+  }
+
+  private supportsBackdropUrlFilters(view: (Window & typeof globalThis) | null | undefined): boolean {
+    const css = view?.CSS;
+    if (typeof css?.supports !== 'function') {
+      return false;
+    }
+
+    const parsesUrlFilter =
+      css.supports('backdrop-filter', 'url("#ahig-glass-probe")') &&
+      css.supports('backdrop-filter', 'blur(6px) saturate(190%) url("#ahig-glass-probe")');
+    if (!parsesUrlFilter) {
+      return false;
+    }
+
+    // CSS.supports valida apenas gramática: Safari/WebKit (macOS e qualquer
+    // navegador no iOS) e Firefox/Gecko não renderizam url(#svg) em backdrop-filter.
+    const ua = view?.navigator?.userAgent ?? '';
+    const isGecko = /Firefox\//i.test(ua) || css.supports('-moz-appearance', 'none');
+    const isIosWebKit = /(CriOS|FxiOS|EdgiOS|iPhone|iPad|iPod)/i.test(ua);
+    const isSafariWebKit =
+      /AppleWebKit/i.test(ua) && !/(Chrome|Chromium|Edg|OPR|Android|jsdom)/i.test(ua);
+
+    return !isGecko && !isIosWebKit && !isSafariWebKit;
   }
 
   private addClass(className: string): void {

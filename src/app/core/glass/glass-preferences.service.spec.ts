@@ -24,12 +24,14 @@ describe('GlassPreferencesService motion degree', () => {
     expect(AHIG_MOTION_LEVELS.map((level) => level.value)).toEqual([0, 1, 2]);
   });
 
-  it('should expose and update the glass level', () => {
+  it('should expose and update the glass level and override reduceTransparency', () => {
     expect(service.glassLevel()).toBe(1);
     service.setGlassLevel(0);
     expect(service.glassLevel()).toBe(0);
+    expect(service.reduceTransparency()).toBe(true);
     service.setGlassLevel(2);
     expect(service.glassLevel()).toBe(2);
+    expect(service.reduceTransparency()).toBe(false);
   });
 
   it('should disable everything at 0 and only cards at 1', () => {
