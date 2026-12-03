@@ -140,3 +140,17 @@
   outline: 2px solid var(--ahig-focus-ring);
   outline-offset: 2px;
 }
+
+// -----------------------------------------------------------------------------
+// Grau de movimento 0 — nenhum movimento (inclusive transições CSS)
+// -----------------------------------------------------------------------------
+[data-motion-level='0'] *,
+[data-motion-level='0'] *::before,
+[data-motion-level='0'] *::after {
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}

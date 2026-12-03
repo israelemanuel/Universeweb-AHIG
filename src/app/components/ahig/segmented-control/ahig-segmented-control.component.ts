@@ -1,8 +1,11 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   type ElementRef,
+  Injector,
+  afterNextRender,
   booleanAttribute,
   forwardRef,
   inject,
@@ -47,14 +50,17 @@ export interface AhigSegmentOption {
       [ahigElastic]="!isDisabled() ? 0.08 : 0"
       [ahigElasticMaxOffset]="4"
       [ahigElasticMaxStretch]="0.02"
+      (keydown)="onKeydown($event)"
     >
       @for (opt of options(); track opt.value) {
         <button
+          #itemEl
           type="button"
           role="radio"
           class="ahig-seg__item"
           [class.ahig-seg__item--active]="value() === opt.value"
           [attr.aria-checked]="value() === opt.value"
+          [attr.tabindex]="tabIndexFor(opt)"
           [disabled]="isDisabled() || opt.disabled"
           (click)="select(opt)"
         >
@@ -125,9 +131,14 @@ export interface AhigSegmentOption {
 
     @media (pointer: coarse) {
       .ahig-seg__item {
-        min-height: 36px;
+        min-height: var(--ahig-touch-target);
         padding-inline: var(--ahig-space-4);
       }
+    }
+
+    .ahig-seg__item:focus-visible {
+      outline: 2px solid var(--ahig-focus-ring);
+      outline-offset: 1px;
     }
 
     .ahig-seg__item:hover:not(:disabled) {
@@ -159,8 +170,11 @@ export interface AhigSegmentOption {
 })
 export class AhigSegmentedControlComponent implements ControlValueAccessor {
   private readonly gsapPresets = inject(GsapPresetsService);
+  private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pills = viewChildren<ElementRef<HTMLElement>>('pillEl');
+  private readonly items = viewChildren<ElementRef<HTMLButtonElement>>('itemEl');
 
   readonly options = input<readonly AhigSegmentOption[]>([]);
   readonly ariaLabel = input<string | null>(null);
@@ -210,13 +224,48 @@ export class AhigSegmentedControlComponent implements ControlValueAccessor {
     this.onTouched();
 
     if (state) {
-      queueMicrotask(() => {
+      afterNextRender(() => {
         const nextPill = this.pills().map((ref) => ref.nativeElement);
         if (nextPill.length > 0) {
           this.flipAnim?.kill();
           this.flipAnim = this.gsapPresets.flipFrom(state, { targets: nextPill }, { spring: 'snappy', duration: 0.34 });
         }
-      });
+      }, { injector: this.injector });
     }
   }
+
+  protected tabIndexFor(option: AhigSegmentOption): number {
+    if (this.isDisabled() || option.disabled) return -1;
+    if (this.value() === option.value) return 0;
+    const selectedExists = this.options().some((item) => item.value === this.value() && !item.disabled);
+    if (selectedExists) return -1;
+    const first = this.options().find((item) => !item.disabled);
+    return first?.value === option.value ? 0 : -1;
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (this.isDisabled()) return;
+    const key = event.key;
+    if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) return;
+
+    const enabled = this.options().filter((option) => !option.disabled);
+    if (enabled.length === 0) return;
+
+    const index = this.items().findIndex((ref) =>
+      ref.nativeElement.contains(this.document.activeElement),
+    );
+    let next = index < 0 ? 0 : index;
+    if (key === 'ArrowRight' || key === 'ArrowDown') next = (next + 1) % enabled.length;
+    else if (key === 'ArrowLeft' || key === 'ArrowUp') next = (next - 1 + enabled.length) % enabled.length;
+    else if (key === 'Home') next = 0;
+    else if (key === 'End') next = enabled.length - 1;
+
+    const option = enabled[next];
+    if (!option) return;
+    event.preventDefault();
+    const targetIndex = this.options().indexOf(option);
+    this.items()[targetIndex]?.nativeElement.focus();
+    this.select(option);
+  }
 }
+

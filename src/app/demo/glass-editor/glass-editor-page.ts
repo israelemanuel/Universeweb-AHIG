@@ -6,6 +6,7 @@ import {
   PLATFORM_ID,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -14,7 +15,9 @@ import { RouterLink } from '@angular/router';
 import {
   AhigBadgeComponent,
   AhigButtonComponent,
+  AhigGlassLevelComponent,
   AhigIconComponent,
+  AhigMotionLevelComponent,
   AhigSegmentedControlComponent,
   AhigSliderComponent,
   AhigToggleComponent,
@@ -26,6 +29,7 @@ import {
   ElasticGlassDirective,
   GLASS_PRESETS,
   GlassPreferencesService,
+  GlassPresetOverridesService,
   LiquidGlassDirective,
   NEUTRAL_DISPLACEMENT_MAP_DATA_URL,
   SpotlightBorderDirective,
@@ -33,6 +37,7 @@ import {
   glassObjectBoxScale,
   type GlassCurvatureProfile,
   type GlassGeometry,
+  type GlassDisplacementMap,
   type GlassPreset,
   type GlassPresetId,
 } from '../../core/glass';
@@ -48,7 +53,9 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
     LiquidGlassDirective,
     SpotlightBorderDirective,
     AhigButtonComponent,
+    AhigGlassLevelComponent,
     AhigIconComponent,
+    AhigMotionLevelComponent,
     AhigBadgeComponent,
     AhigSegmentedControlComponent,
     AhigSliderComponent,
@@ -218,6 +225,7 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
                   [ahigGlassRadius]="sampleRadius()"
                   ahigSpotlight
                   [ahigElastic]="elasticity()"
+                  ahigElasticScope="card"
                 >
                   <span class="studio__sample-kicker">{{ geometry() }} · {{ curvature() }} · arraste ou role</span>
                   <strong class="studio__sample-title">Refração nas 4 bordas, centro nítido</strong>
@@ -259,21 +267,39 @@ type PreviewWallpaper = 'mesh' | 'typography' | 'stripes';
                     {{ copiedTarget() === 'json' ? 'Preset JSON copiado!' : 'Copiar Preset JSON' }}
                   </ahig-button>
                 </div>
+                <div class="ahig-row">
+                  <ahig-button variant="prominent" size="compact" (pressed)="applyToSystem()">
+                    <ahig-icon name="check-circle" [size]="14" />
+                    Aplicar ao sistema
+                  </ahig-button>
+                  <ahig-button
+                    variant="glass"
+                    size="compact"
+                    [disabled]="!systemApplied()"
+                    (pressed)="clearSystemOverride()"
+                  >
+                    Remover do sistema
+                  </ahig-button>
+                  <span class="studio__label">
+                    {{ systemApplied() ? 'Aplicado globalmente e persistido' : 'Somente preview local' }}
+                  </span>
+                </div>
+                @if (persistenceError()) {
+                  <p class="studio__label" role="alert">{{ persistenceError() }}</p>
+                }
               </div>
             </div>
 
             <div class="studio__a11y-toggles" ahigGlass="surface-input">
-              <ahig-toggle
-                label="Reduzir Transparência"
-                description="Alterna para superfície sólida de alto contraste"
-                [checked]="prefs.reduceTransparency()"
-                (checkedChange)="prefs.setReduceTransparency($event)"
+              <ahig-glass-level
+                ariaLabel="Grau de vidro do sistema"
+                [value]="prefs.glassLevel()"
+                (valueChange)="prefs.setGlassLevel($event)"
               />
-              <ahig-toggle
-                label="Reduzir Movimento"
-                description="Desliga física spring e transições espaciais"
-                [checked]="prefs.reduceMotion()"
-                (checkedChange)="prefs.setReduceMotion($event)"
+              <ahig-motion-level
+                ariaLabel="Grau de movimento do sistema"
+                [value]="prefs.motionLevel()"
+                (valueChange)="prefs.setMotionLevel($event)"
               />
               <ahig-toggle
                 label="Spotlight na Borda"
@@ -681,6 +707,7 @@ export class GlassEditorPage {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   readonly prefs = inject(GlassPreferencesService);
+  private readonly presetOverrides = inject(GlassPresetOverridesService);
 
   protected readonly Math = Math;
   private readonly previewDrag = viewChild<CdkDrag>('previewDrag');
@@ -722,6 +749,8 @@ export class GlassEditorPage {
   readonly elasticity = signal(0.22);
   readonly mapSize = signal(128);
   readonly copiedTarget = signal<'base64' | 'json' | null>(null);
+  readonly systemApplied = computed(() => this.presetOverrides.hasOverride(this.presetId()));
+  readonly persistenceError = this.presetOverrides.persistenceError;
   private readonly hydrated = signal(false);
 
   readonly studioScaleR = computed(() =>
@@ -735,7 +764,7 @@ export class GlassEditorPage {
   );
 
   readonly livePreset = computed<GlassPreset>(() => {
-    const base = getGlassPreset(this.presetId());
+    const base = this.presetOverrides.effectivePreset(this.presetId());
     return {
       ...base,
       geometry: this.geometry(),
@@ -784,12 +813,24 @@ export class GlassEditorPage {
 
   constructor() {
     this.loadPreset('surface-card');
+
+    effect(() => {
+      const override = this.presetOverrides.overrides()[this.presetId()];
+      if (override) {
+        this.applyControls(override);
+      }
+    });
+
     afterNextRender(() => this.hydrated.set(true));
   }
 
   loadPreset(id: GlassPresetId): void {
-    const preset = getGlassPreset(id);
+    const preset = this.presetOverrides.effectivePreset(id);
     this.presetId.set(preset.id);
+    this.applyControls(preset);
+  }
+
+  private applyControls(preset: GlassPreset): void {
     this.geometry.set(preset.geometry);
     this.curvature.set(preset.curvature);
     this.bevel.set(preset.bevel);
@@ -801,6 +842,24 @@ export class GlassEditorPage {
     this.tintOpacity.set(preset.tintOpacity);
     this.rimAngle.set(preset.rimAngle);
     this.chromaticAberration.set(preset.chromaticAberration);
+    if (preset.map) {
+      this.mapSize.set(preset.map.width);
+    }
+  }
+
+  applyToSystem(): void {
+    const map: GlassDisplacementMap = {
+      dataUrl: this.generatedDataUrl(),
+      width: this.mapSize(),
+      height: this.mapSize(),
+    };
+
+    this.presetOverrides.apply({ ...this.livePreset(), map }, map);
+  }
+
+  clearSystemOverride(): void {
+    this.presetOverrides.clear(this.presetId());
+    this.loadPreset(this.presetId());
   }
 
   resetPreset(): void {
@@ -828,7 +887,7 @@ export class GlassEditorPage {
   }
 
   async copyPresetJson(): Promise<void> {
-    const base = getGlassPreset(this.presetId());
+    const base = this.presetOverrides.effectivePreset(this.presetId());
     const payload: GlassPreset = {
       ...base,
       geometry: this.geometry(),

@@ -28,7 +28,10 @@ export type GlassPresetId =
   | 'surface-input'
   | 'surface-sheet'
   | 'surface-popover'
-  | 'surface-modal';
+  | 'surface-modal'
+  | 'overlay-control'
+  | 'media-control-circle'
+  | 'media-control-capsule';
 
 /** Geometria base do mapa de deslocamento (espaço normalizado -1..1). */
 export type GlassGeometry = 'squircle' | 'pill' | 'circle' | 'capsule-bar';
@@ -101,7 +104,7 @@ export function glassFilterId(id: GlassPresetId): string {
 }
 
 /**
- * Os 12 presets unificados (Seções 2 e 7 do README).
+ * Os 15 presets unificados (Seções 2 e 7 do README).
  * A ordem é a ordem de registro no SVG e de exibição no Studio.
  */
 export const GLASS_PRESETS: readonly GlassPreset[] = Object.freeze([
@@ -332,6 +335,63 @@ export const GLASS_PRESETS: readonly GlassPreset[] = Object.freeze([
     rimAngle: 135,
     radius: '28px',
     minSize: 280,
+  },
+  {
+    id: 'overlay-control',
+    label: 'Overlay — Control',
+    surface: 'lightbox / carousel navigation',
+    geometry: 'circle',
+    curvature: 'liquid-dome',
+    bevel: 0.46,
+    edgeSoftness: 0.45,
+    displacementScale: 48,
+    noise: 0.02,
+    chromaticAberration: 0.32,
+    blur: 2,
+    saturate: 220,
+    tintOpacity: 0.16,
+    rimWidth: 1.4,
+    rimAngle: 145,
+    radius: '50%',
+    minSize: 44,
+  },
+  {
+    id: 'media-control-circle',
+    label: 'Media — Control Circle',
+    surface: 'ahig-media-box circular controls',
+    geometry: 'circle',
+    curvature: 'liquid-dome',
+    bevel: 0.78,
+    edgeSoftness: 0.34,
+    displacementScale: 74,
+    noise: 0.008,
+    chromaticAberration: 0.44,
+    blur: 1.5,
+    saturate: 225,
+    tintOpacity: 0.12,
+    rimWidth: 1.5,
+    rimAngle: 145,
+    radius: '50%',
+    minSize: 44,
+  },
+  {
+    id: 'media-control-capsule',
+    label: 'Media — Control Capsule',
+    surface: 'ahig-media-box rate / expand capsules',
+    geometry: 'capsule-bar',
+    curvature: 'convex-lens',
+    bevel: 0.38,
+    edgeSoftness: 0.4,
+    displacementScale: 52,
+    noise: 0.008,
+    chromaticAberration: 0.34,
+    blur: 2.5,
+    saturate: 215,
+    tintOpacity: 0.16,
+    rimWidth: 1.25,
+    rimAngle: 135,
+    radius: '999px',
+    minSize: 36,
   },
 ]);
 

@@ -12,7 +12,7 @@ import {
   input,
 } from '@angular/core';
 import { GsapPresetsService } from '../animations/gsap-presets';
-import { GlassPreferencesService } from './glass-preferences.service';
+import { GlassPreferencesService, type AhigMotionScope } from './glass-preferences.service';
 
 const DEFAULT_ELASTICITY = 0.16;
 const FINE_POINTER_QUERY = '(pointer: fine)';
@@ -52,6 +52,9 @@ export class ElasticGlassDirective {
   /** Intensidade máxima do squash/stretch direcional. */
   readonly ahigElasticMaxStretch = input<number>(0.045);
 
+  /** Escopo usado pelo grau de movimento (`card` é desligado no nível mínimo). */
+  readonly scope = input<AhigMotionScope>('control', { alias: 'ahigElasticScope' });
+
   readonly elasticity = computed(() => {
     const raw = this.ahigElastic();
     if (raw === false || raw === 'false') return 0;
@@ -60,7 +63,9 @@ export class ElasticGlassDirective {
     return Number.isFinite(numeric) ? Math.max(0, Math.min(0.6, numeric)) : DEFAULT_ELASTICITY;
   });
 
-  readonly active = computed(() => this.elasticity() > 0 && !this.prefs.reduceMotion());
+  readonly active = computed(
+    () => this.elasticity() > 0 && this.prefs.motionAllowed(this.scope()),
+  );
 
   private quickX: ((value: number) => void) | null = null;
   private quickY: ((value: number) => void) | null = null;

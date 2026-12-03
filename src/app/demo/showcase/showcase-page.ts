@@ -20,39 +20,76 @@ import {
   AhigAutocompleteComponent,
   AhigBadgeComponent,
   AhigButtonComponent,
+  AhigGlassLevelComponent,
   AhigCalendarComponent,
+  AhigActionSheetComponent,
   AhigCardComponent,
+  AhigCarouselComponent,
+  AhigCarouselSlideComponent,
   AhigCheckboxComponent,
+  AhigChipComponent,
+  AhigChipGroupComponent,
+  AhigColorWellComponent,
+  AhigConfirmDialogService,
+  AhigContextMenuComponent,
+  AhigContextMenuItemComponent,
   AhigContainerComponent,
+  AhigCounterComponent,
   AhigDatePickerComponent,
   AhigDialogService,
   AhigDrawerComponent,
   AhigEmptyStateComponent,
   AhigIconComponent,
   AhigKpiTileComponent,
+  AhigLightboxComponent,
+  AhigListComponent,
+  AhigListRowComponent,
   AhigMaskDirective,
+  AhigMediaBoxComponent,
+  AhigMotionLevelComponent,
+  AhigMenuComponent,
+  AhigMenuItemComponent,
+  AhigMenuTriggerDirective,
   AhigNavBarComponent,
   AhigNavItemComponent,
   AhigNavigationBarComponent,
   AhigOptionComponent,
   AhigPageHeaderComponent,
+  AhigPopoverComponent,
+  AhigPopoverTriggerDirective,
   AhigProgressComponent,
   AhigRadioComponent,
   AhigRadioGroupComponent,
+  AhigSearchFieldComponent,
   AhigSegmentedControlComponent,
   AhigSelectComponent,
   AhigSidebarComponent,
   AhigSliderComponent,
+  AhigSplitButtonComponent,
+  AhigStepperComponent,
   AhigTabComponent,
   AhigTabsComponent,
   AhigTextareaComponent,
+  AhigToastComponent,
   AhigTextFieldComponent,
+  AhigToastService,
   AhigToggleComponent,
+  AhigToolbarComponent,
   type AhigAutocompleteOption,
+  type AhigChipValue,
+  type AhigColorWellColor,
+  type AhigLightboxItem,
   type AhigNavItem,
   type AhigSegmentOption,
+  type AhigStep,
 } from '../../components/ahig';
-import { GsapPresetsService, type AhigAnimation } from '../../core/animations';
+import {
+  AhigRevealDirective,
+  AhigScrollHideDirective,
+  AhigTextAnimateDirective,
+  GsapPresetsService,
+  type AhigAnimation,
+} from '../../core/animations';
 import {
   ElasticGlassDirective,
   GlassPreferencesService,
@@ -65,55 +102,130 @@ import {
 } from './showcase-dialogs';
 import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
 
-type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material';
+type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'overlays' | 'advanced' | 'media' | 'surfaces' | 'material';
+
+function showcaseArtwork(
+  title: string,
+  from: string,
+  to: string,
+  accent = '#ffffff',
+): string {
+  const titleNode = title
+    ? `<text x="56" y="616" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="700" letter-spacing="-0.02em" fill="#fff" fill-opacity="0.92">${title}</text>`
+    : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${from}"/>
+        <stop offset="55%" stop-color="${to}"/>
+        <stop offset="100%" stop-color="#090d16"/>
+      </linearGradient>
+      <radialGradient id="orb1" cx="50%" cy="46%" r="42%">
+        <stop offset="0%" stop-color="${accent}" stop-opacity="0.72"/>
+        <stop offset="45%" stop-color="${from}" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="${to}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="beam" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0%" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="50%" stop-color="#fff" stop-opacity="0.24"/>
+        <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#fff" stroke-opacity="0.14" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="1200" height="675" fill="url(#bg)"/>
+    <rect width="1200" height="675" fill="url(#grid)"/>
+    <polygon points="0,540 1200,120 1200,260 0,675" fill="url(#beam)"/>
+    <circle cx="600" cy="320" r="340" fill="url(#orb1)"/>
+    <circle cx="600" cy="320" r="210" fill="none" stroke="#fff" stroke-opacity="0.34" stroke-width="2.5"/>
+    <circle cx="600" cy="320" r="140" fill="none" stroke="#fff" stroke-opacity="0.48" stroke-width="2"/>
+    <circle cx="600" cy="320" r="74" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-width="2.5"/>
+    <circle cx="980" cy="145" r="130" fill="#fff" fill-opacity="0.14"/>
+    <circle cx="220" cy="520" r="170" fill="${accent}" fill-opacity="0.18"/>
+    <path d="M0 490 Q 320 390 600 450 T 1200 380 L 1200 675 L 0 675 Z" fill="#000" fill-opacity="0.24"/>
+    ${titleNode}
+  </svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
 
 @Component({
   selector: 'ahig-showcase-page',
   imports: [
     FormsModule,
     AhigDemoBadgeComponent,
+    ElasticGlassDirective,
+    AhigRevealDirective,
+    AhigScrollHideDirective,
+    AhigTextAnimateDirective,
     RouterLink,
     MatButtonModule,
     MatSlideToggleModule,
     MatProgressBarModule,
-    ElasticGlassDirective,
-    LiquidGlassDirective,
+      LiquidGlassDirective,
     SpotlightBorderDirective,
     AhigAccordionComponent,
     AhigAccordionItemComponent,
     AhigAutocompleteComponent,
     AhigButtonComponent,
+    AhigGlassLevelComponent,
     AhigCalendarComponent,
+    AhigActionSheetComponent,
     AhigCardComponent,
+    AhigCarouselComponent,
+    AhigCarouselSlideComponent,
     AhigCheckboxComponent,
+    AhigChipComponent,
+    AhigChipGroupComponent,
+    AhigColorWellComponent,
     AhigContainerComponent,
+    AhigContextMenuComponent,
+    AhigContextMenuItemComponent,
+    AhigCounterComponent,
     AhigDatePickerComponent,
     AhigDrawerComponent,
     AhigEmptyStateComponent,
     AhigIconComponent,
     AhigKpiTileComponent,
+    AhigLightboxComponent,
+    AhigListComponent,
+    AhigListRowComponent,
     AhigMaskDirective,
+    AhigMediaBoxComponent,
+    AhigMotionLevelComponent,
+  AhigMotionLevelComponent,
+    AhigMenuComponent,
+    AhigMenuItemComponent,
+    AhigMenuTriggerDirective,
     AhigNavBarComponent,
     AhigNavItemComponent,
     AhigNavigationBarComponent,
     AhigOptionComponent,
     AhigPageHeaderComponent,
+    AhigPopoverComponent,
+    AhigPopoverTriggerDirective,
     AhigBadgeComponent,
     AhigRadioComponent,
     AhigRadioGroupComponent,
+    AhigSearchFieldComponent,
     AhigSelectComponent,
     AhigSidebarComponent,
+    AhigSplitButtonComponent,
+    AhigStepperComponent,
     AhigTabComponent,
     AhigTabsComponent,
     AhigTextareaComponent,
+    AhigToastComponent,
     AhigTextFieldComponent,
     AhigToggleComponent,
+    AhigToolbarComponent,
     AhigSegmentedControlComponent,
     AhigSliderComponent,
     AhigProgressComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <ahig-toast />
     <div class="ahig-page showcase">
       <!-- Fundo dinâmico sutil para evidenciar a refração de todos os cards -->
       <div class="showcase__backdrop" aria-hidden="true">
@@ -138,23 +250,17 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
         </div>
 
         <div class="showcase__toolbar">
-          <ahig-button
-            size="compact"
-            variant="glass"
-            (pressed)="prefs.setReduceTransparency(!prefs.reduceTransparency())"
-          >
-            <ahig-icon name="layers" [size]="14" />
-            {{ prefs.reduceTransparency() ? 'Transparência Off' : 'Liquid Glass' }}
-          </ahig-button>
+          <ahig-glass-level
+            ariaLabel="Grau de vidro"
+            [value]="prefs.glassLevel()"
+            (valueChange)="prefs.setGlassLevel($event)"
+          />
 
-          <ahig-button
-            size="compact"
-            variant="glass"
-            (pressed)="prefs.setReduceMotion(!prefs.reduceMotion())"
-          >
-            <ahig-icon name="motion" [size]="14" />
-            {{ prefs.reduceMotion() ? 'Motion Off' : 'Spring GPU' }}
-          </ahig-button>
+          <ahig-motion-level
+            ariaLabel="Grau de movimento"
+            [value]="prefs.motionLevel()"
+            (valueChange)="prefs.setMotionLevel($event)"
+          />
 
           <ahig-button
             size="compact"
@@ -176,15 +282,15 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
             <ahig-icon [name]="prefs.isDark() ? 'sun' : 'moon'" [size]="16" />
           </ahig-button>
 
-          <ahig-button variant="tinted" size="compact" routerLink="/studio/glass-editor">
+          <a class="ahig-demo-link ahig-demo-link--tinted" routerLink="/studio/glass-editor">
             <ahig-icon name="sliders" [size]="14" />
             Editor Base64
-          </ahig-button>
+          </a>
 
-          <ahig-button variant="glass" size="compact" routerLink="/login">
+          <a class="ahig-demo-link" routerLink="/login">
             <ahig-icon name="lock" [size]="14" />
             Login
-          </ahig-button>
+          </a>
         </div>
       </header>
 
@@ -205,7 +311,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
       <main #cardsGrid class="showcase__grid">
         @if (showSection('controls')) {
           <!-- 1. Botões -->
-          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08">
+          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-button</h2>
@@ -239,7 +345,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
 
           <!-- 2. Inputs e Toggles -->
-          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08">
+          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-text-field & ahig-toggle</h2>
@@ -266,7 +372,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
 
           <!-- 2b. Textarea, Checkbox & Radio Group -->
-          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08">
+          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-textarea, checkbox & radio</h2>
@@ -312,7 +418,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
 
           <!-- 2c. Select & Autocomplete -->
-          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08">
+          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-select & ahig-autocomplete</h2>
@@ -345,7 +451,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
 
           <!-- 2d. Date Picker, Calendar & Mask -->
-          <article class="showcase__card b-8" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08">
+          <article class="showcase__card b-8" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-date-picker, calendar & ahigMask</h2>
@@ -382,7 +488,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
 
           <!-- 3. Slider, Progress, Segmented & Badges -->
-          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08">
+          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.08" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-slider, progress & badge</h2>
@@ -416,7 +522,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
 
         @if (showSection('dialogs')) {
           <!-- 4. Dialog & Dialog Double ancorados -->
-          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06">
+          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-dialog & ahig-dialog-double</h2>
@@ -444,9 +550,507 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
         }
 
+        @if (showSection('overlays')) {
+          <!-- 5. Menu & Split Button -->
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-menu & ahig-split-button</h2>
+                <p>CDK Overlay com <code>role="menu"</code>, setas/Home/End/Esc e split button composto</p>
+              </div>
+              <ahig-badge tone="accent">Overlay</ahig-badge>
+            </div>
+
+            <div class="showcase__demo-row">
+              <ahig-button variant="glass" [ahigMenuTriggerFor]="actionsMenu">
+                <ahig-icon name="sliders" [size]="15" />
+                Ações do item
+              </ahig-button>
+
+              <ahig-menu #actionsMenu ariaLabel="Ações do item">
+                <ahig-menu-item (activated)="notify('Editar selecionado', 'info')">
+                  <ahig-icon name="sliders" [size]="15" />
+                  Editar
+                </ahig-menu-item>
+                <ahig-menu-item (activated)="notify('Item duplicado')">
+                  <ahig-icon name="copy" [size]="15" />
+                  Duplicar
+                </ahig-menu-item>
+                <ahig-menu-item [disabled]="true">
+                  <ahig-icon name="trash" [size]="15" />
+                  Excluir (bloqueado)
+                </ahig-menu-item>
+              </ahig-menu>
+
+              <ahig-split-button variant="prominent" (mainPressed)="notify('Publicado')">
+                <span ahigSplitMain>Publicar</span>
+                <ahig-menu-item ahigSplitMenu (activated)="notify('Agendado', 'info')">
+                  Agendar
+                </ahig-menu-item>
+                <ahig-menu-item ahigSplitMenu (activated)="notify('Rascunho salvo')">
+                  Salvar rascunho
+                </ahig-menu-item>
+              </ahig-split-button>
+            </div>
+
+            <p class="showcase__subtitle">
+              O menu devolve o foco ao gatilho; o split usa duas metades de <code>ahig-button</code>.
+            </p>
+          </article>
+
+          <!-- 6. Confirm Dialog & Toast -->
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-confirm-dialog & ahig-toast</h2>
+                <p>Confirmação com <code>Promise&lt;boolean&gt;</code> e notificações globais</p>
+              </div>
+              <ahig-badge tone="neutral">Feedback</ahig-badge>
+            </div>
+
+            <div class="showcase__demo-row">
+              <ahig-button variant="destructive" (pressed)="confirmDelete()">
+                <ahig-icon name="trash" [size]="15" />
+                Excluir com confirmação
+              </ahig-button>
+              <ahig-button variant="glass" (pressed)="notify('Operação concluída')">
+                Toast sucesso
+              </ahig-button>
+              <ahig-button variant="glass" (pressed)="notify('Falha simulada', 'error')">
+                Toast erro
+              </ahig-button>
+            </div>
+
+            <p class="showcase__subtitle">
+              O toast é um <code>role="status"</code> com auto-dismiss limpo e ação opcional.
+            </p>
+          </article>
+
+          <!-- 7. Chips -->
+          <article class="showcase__card b-12" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-chip & ahig-chip-group</h2>
+                <p>Seleção <code>single</code>/<code>multiple</code>/<code>none</code>, remoção, contagem e CVA</p>
+              </div>
+              <ahig-badge tone="success">Interativo</ahig-badge>
+            </div>
+
+            <div class="showcase__chip-grid">
+              <section class="showcase__chip-demo" aria-label="Chips seleção única">
+                <h3 class="showcase__subtitle">single</h3>
+                <ahig-chip-group selectionMode="single" [(value)]="chipSingle" ariaLabel="Filtro único">
+                  <ahig-chip value="angular" label="Angular" icon="apple" />
+                  <ahig-chip value="ssr" label="SSR" />
+                  <ahig-chip value="gsap" label="GSAP" count="12" />
+                </ahig-chip-group>
+                <p class="showcase__subtitle">Selecionado: {{ chipSingle() }}</p>
+              </section>
+
+              <section class="showcase__chip-demo" aria-label="Chips seleção múltipla">
+                <h3 class="showcase__subtitle">multiple + removable</h3>
+                <ahig-chip-group
+                  selectionMode="multiple"
+                  [(value)]="chipMultiple"
+                  (removed)="onChipRemoved($event)"
+                  ariaLabel="Filtros múltiplos"
+                >
+                  <ahig-chip value="glass" label="Liquid Glass" removable />
+                  <ahig-chip value="a11y" label="A11y" removable />
+                  <ahig-chip value="cdk" label="CDK" />
+                </ahig-chip-group>
+                <p class="showcase__subtitle">Selecionados: {{ chipMultiple() }}</p>
+              </section>
+
+              <section class="showcase__chip-demo" aria-label="Chips de ação">
+                <h3 class="showcase__subtitle">none (ações)</h3>
+                <ahig-chip-group selectionMode="none" ariaLabel="Ações rápidas">
+                  <ahig-chip value="filter" label="Filtrar" icon="search" (pressed)="notify('Filtro aberto', 'info')" />
+                  <ahig-chip value="export" label="Exportar" icon="download" (pressed)="notify('Exportação iniciada', 'info')" />
+                  <ahig-chip value="delete" label="Excluir" icon="trash" variant="outline" (pressed)="confirmDelete()" />
+                </ahig-chip-group>
+              </section>
+            </div>
+          </article>
+        }
+
+        @if (showSection('advanced')) {
+          <!-- Avançados · Toolbar + List -->
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-toolbar & ahig-list</h2>
+                <p>Composição de ações e linhas com seleção, slots e densidade</p>
+              </div>
+              <ahig-badge tone="neutral">Layout</ahig-badge>
+            </div>
+
+            <ahig-toolbar ariaLabel="Ações da lista de projetos">
+              <span ahigToolbarStart>
+                <ahig-badge tone="neutral">3 itens</ahig-badge>
+              </span>
+              <ahig-button variant="tinted" size="compact" (pressed)="notify('Novo projeto', 'info')">
+                <ahig-icon name="plus" [size]="14" />
+                Novo
+              </ahig-button>
+              <div ahigToolbarEnd>
+                <ahig-button icon size="compact" variant="glass" ariaLabel="Filtrar" (pressed)="notify('Filtro', 'info')">
+                  <ahig-icon name="search" [size]="14" />
+                </ahig-button>
+                <ahig-button icon size="compact" variant="glass" ariaLabel="Ajustes" (pressed)="notify('Ajustes', 'info')">
+                  <ahig-icon name="sliders" [size]="14" />
+                </ahig-button>
+              </div>
+            </ahig-toolbar>
+
+            <ahig-list ariaLabel="Projetos" divided>
+              <ahig-list-row
+                interactive
+                [selected]="rowSelectedA()"
+                (selectedChange)="rowSelectedA.set($event)"
+                ariaLabel="Projeto Aurora"
+              >
+                <span ahigListLeading><ahig-icon name="layers" [size]="18" /></span>
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                  <strong>Aurora</strong>
+                  <span class="showcase__subtitle">Atualizado há 2 horas</span>
+                </div>
+                <span ahigListTrailing><ahig-badge tone="success">Ativo</ahig-badge></span>
+              </ahig-list-row>
+
+              <ahig-list-row
+                interactive
+                [selected]="rowSelectedB()"
+                (selectedChange)="rowSelectedB.set($event)"
+                ariaLabel="Projeto Base64"
+              >
+                <span ahigListLeading><ahig-icon name="sliders" [size]="18" /></span>
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                  <strong>Base64 Studio</strong>
+                  <span class="showcase__subtitle">Rascunho salvo ontem</span>
+                </div>
+                <span ahigListTrailing><ahig-badge tone="warning">Rascunho</ahig-badge></span>
+              </ahig-list-row>
+
+              <ahig-list-row ariaLabel="Projeto arquivado" [disabled]="true">
+                <span ahigListLeading><ahig-icon name="inbox" [size]="18" /></span>
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                  <strong>Arquivo 2025</strong>
+                  <span class="showcase__subtitle">Somente leitura</span>
+                </div>
+                <span ahigListTrailing><ahig-badge tone="neutral">Arquivado</ahig-badge></span>
+              </ahig-list-row>
+            </ahig-list>
+          </article>
+
+          <!-- Avançados · Popover + Context menu -->
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-popover & ahig-context-menu</h2>
+                <p>Light dismiss ancorado e menu de contexto por coordenadas</p>
+              </div>
+              <ahig-badge tone="accent">Overlays</ahig-badge>
+            </div>
+
+            <div class="showcase__demo-row">
+              <ahig-button variant="glass" [ahigPopoverTriggerFor]="filtersPopover">
+                <ahig-icon name="sliders" [size]="15" />
+                Abrir filtros
+              </ahig-button>
+            </div>
+
+            <ahig-popover #filtersPopover ariaLabel="Filtros do catálogo">
+              <strong>Filtrar por tecnologia</strong>
+              <ahig-chip-group selectionMode="multiple" [(value)]="chipMultiple" ariaLabel="Tecnologias">
+                <ahig-chip value="glass" label="Liquid Glass" />
+                <ahig-chip value="a11y" label="A11y" />
+                <ahig-chip value="cdk" label="CDK" />
+              </ahig-chip-group>
+              <ahig-button variant="tinted" size="compact" (pressed)="notify('Filtros aplicados')">
+                Aplicar filtros
+              </ahig-button>
+            </ahig-popover>
+
+            <div class="sc-context-zone" (contextmenu)="openContextMenu($event, ctxMenu)">
+              <ahig-icon name="menu" [size]="18" />
+              <span>Clique com o botão direito para abrir o menu de contexto</span>
+            </div>
+
+            <ahig-context-menu #ctxMenu ariaLabel="Ações do projeto">
+              <ahig-context-menu-item (activated)="notify('Renomear', 'info')">
+                <ahig-icon name="sliders" [size]="14" />
+                Renomear
+              </ahig-context-menu-item>
+              <ahig-context-menu-item (activated)="notify('Duplicado')">
+                <ahig-icon name="copy" [size]="14" />
+                Duplicar
+              </ahig-context-menu-item>
+              <ahig-context-menu-item destructive (activated)="notify('Remover', 'error')">
+                <ahig-icon name="trash" [size]="14" />
+                Remover
+              </ahig-context-menu-item>
+            </ahig-context-menu>
+          </article>
+
+          <!-- Avançados · Action sheet -->
+          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-action-sheet</h2>
+                <p>Folha inferior com focus trap e light dismiss</p>
+              </div>
+              <ahig-badge tone="neutral">Sheet</ahig-badge>
+            </div>
+
+            <ahig-button variant="tinted" (pressed)="actionSheetOpen.set(true)">
+              Abrir action sheet
+            </ahig-button>
+
+            <ahig-action-sheet
+              [(open)]="actionSheetOpen"
+              title="Compartilhar projeto"
+              description="Escolha como deseja compartilhar o link."
+              ariaLabel="Ações de compartilhamento"
+            >
+              <ahig-button ahigActionSheetActions variant="glass" (pressed)="actionSheetOpen.set(false); notify('Link copiado')">
+                <ahig-icon name="copy" [size]="15" />
+                Copiar link
+              </ahig-button>
+              <ahig-button ahigActionSheetActions variant="glass" (pressed)="actionSheetOpen.set(false); notify('Convite enviado')">
+                <ahig-icon name="mail" [size]="15" />
+                Enviar convite
+              </ahig-button>
+              <ahig-button ahigActionSheetActions variant="glass" (pressed)="actionSheetOpen.set(false)">
+                Cancelar
+              </ahig-button>
+            </ahig-action-sheet>
+
+            <p class="showcase__subtitle">WAI-ARIA dialog + aria-modal, Esc/backdrop e retorno de foco.</p>
+          </article>
+
+          <!-- Avançados · Inputs de composição -->
+          <article class="showcase__card b-8" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-search-field · ahig-stepper · ahig-color-well</h2>
+                <p>Busca com CVA, etapas navegáveis e seletor de cor acessível</p>
+              </div>
+              <ahig-badge tone="success">Formulário</ahig-badge>
+            </div>
+
+            <ahig-search-field
+              [value]="searchDemo()"
+              (valueChange)="searchDemo.set($event)"
+              placeholder="Buscar componentes…"
+              ariaLabel="Buscar componentes"
+            />
+
+            <ahig-stepper
+              [steps]="stepperSteps"
+              [active]="stepActive()"
+              (activeChange)="stepActive.set($event)"
+              ariaLabel="Etapas de configuração"
+            />
+
+            <div class="showcase__demo-row">
+              <ahig-color-well
+                [colors]="colorOptions"
+                [value]="colorValue()"
+                (valueChange)="colorValue.set($event)"
+                [columns]="6"
+                ariaLabel="Cor do destaque"
+              />
+              <span class="showcase__subtitle">Amostra: {{ colorValue() }}</span>
+            </div>
+          </article>
+        }
+
+        @if (showSection('media')) {
+          <!-- 8. Carousel -->
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-carousel</h2>
+                <p>Swipe, lentes de navegação, cápsula de pontos e autoplay pausável</p>
+              </div>
+              <ahig-badge tone="accent">Mídia</ahig-badge>
+            </div>
+
+            <ahig-carousel ariaLabel="Destaques do design system" [autoplay]="7000">
+              <ahig-carousel-slide>
+                <div class="sc-slide" [style.background-image]="'url(' + carouselSlides[0] + ')'">
+                  <span class="sc-slide__eyebrow">01 · Superfícies</span>
+                  <h3>Liquid Glass em camadas</h3>
+                  <p>Profundidade, refração óptica e bordas especulares em componentes nativos.</p>
+                </div>
+              </ahig-carousel-slide>
+              <ahig-carousel-slide>
+                <div class="sc-slide" [style.background-image]="'url(' + carouselSlides[1] + ')'">
+                  <span class="sc-slide__eyebrow">02 · Movimento</span>
+                  <h3>Física com propósito</h3>
+                  <p>Spring, Flip e micro-interações que respeitam reduceMotion.</p>
+                </div>
+              </ahig-carousel-slide>
+              <ahig-carousel-slide>
+                <div class="sc-slide" [style.background-image]="'url(' + carouselSlides[2] + ')'">
+                  <span class="sc-slide__eyebrow">03 · Acessibilidade</span>
+                  <h3>Teclado primeiro</h3>
+                  <p>ARIA, foco visível e alvos de toque de 44px em toda a biblioteca.</p>
+                </div>
+              </ahig-carousel-slide>
+            </ahig-carousel>
+          </article>
+
+          <!-- 9. Lightbox & Galeria de Imagens -->
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-lightbox</h2>
+                <p>Galeria de imagens, overlay fullscreen, filmstrip e zoom em GPU</p>
+              </div>
+              <ahig-badge tone="neutral">Imagens</ahig-badge>
+            </div>
+
+            <div class="sc-gallery">
+              @for (item of lightboxItems; track item.src; let i = $index) {
+                <button
+                  type="button"
+                  class="sc-thumb"
+                  [attr.aria-label]="'Abrir ' + (item.title ?? 'imagem') + ' no visualizador'"
+                  (click)="openLightbox(i)"
+                >
+                  <img [src]="item.src" [alt]="item.alt ?? ''" loading="lazy" decoding="async" />
+                  <span class="sc-thumb__overlay">
+                    <span class="sc-thumb__title">{{ item.title }}</span>
+                    <span class="sc-thumb__icon" aria-hidden="true">
+                      <ahig-icon name="maximize" [size]="14" />
+                    </span>
+                  </span>
+                </button>
+              }
+            </div>
+
+            <div class="showcase__demo-row">
+              <ahig-button variant="glass" (pressed)="openLightbox(0)">
+                <ahig-icon name="eye" [size]="15" />
+                Abrir visualizador
+              </ahig-button>
+              <ahig-badge tone="accent">{{ lightboxItems.length }} imagens · Filmstrip</ahig-badge>
+            </div>
+
+            <ahig-lightbox
+              [items]="lightboxItems"
+              [(open)]="lightboxOpen"
+              [initialIndex]="lightboxIndex()"
+            />
+          </article>
+
+          <!-- 10. Media box (Imagens & Player de Vídeo iOS) -->
+          <article class="showcase__card b-12" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-media-box</h2>
+                <p>Seção de imagens expansíveis e player estilo iOS com botões large e refração de lente</p>
+              </div>
+              <div class="showcase__demo-row">
+                <ahig-badge tone="accent">Imagens</ahig-badge>
+                <ahig-badge tone="success">Player iOS</ahig-badge>
+              </div>
+            </div>
+
+            <div class="sc-media-grid">
+              <ahig-media-box
+                type="image"
+                [src]="mediaPoster"
+                alt="Composição óptica do AHIG Design System"
+                badge="ProRAW · 16:9"
+                caption="Imagem editorial com moldura especular"
+                subtitle="Clique ou amplie no Lightbox"
+                aspectRatio="16 / 9"
+                expandable
+                (expandPressed)="openLightbox(0)"
+              />
+              <ahig-media-box
+                type="video"
+                src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+                [poster]="videoPoster"
+                alt="Vídeo de demonstração com player estilo iOS"
+                badge="Liquid Lens"
+                caption="Player de vídeo iOS com lentes large"
+                subtitle="Play/Pause 76px · Skip ±10s · Scrubber · 1×–2×"
+                aspectRatio="16 / 9"
+              />
+            </div>
+          </article>
+
+          <!-- 11. Counter -->
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>ahig-counter</h2>
+                <p>Dígitos em rolagem vertical com <code>translate3d</code></p>
+              </div>
+              <ahig-badge tone="neutral">Data display</ahig-badge>
+            </div>
+
+            <div class="sc-counter">
+              <ahig-counter [value]="counterValue()" suffix=" ms" />
+            </div>
+
+            <div class="showcase__demo-row">
+              <ahig-button variant="glass" (pressed)="adjustCounter(-100)">−100</ahig-button>
+              <ahig-button variant="tinted" (pressed)="adjustCounter(100)">+100</ahig-button>
+              <ahig-button variant="glass" (pressed)="adjustCounter(1000)">+1000</ahig-button>
+            </div>
+
+            <div class="showcase__demo-row">
+              <ahig-badge tone="neutral">Intl.NumberFormat</ahig-badge>
+              <ahig-badge tone="accent">translate3d</ahig-badge>
+              <ahig-badge tone="success">reduceMotion</ahig-badge>
+            </div>
+          </article>
+
+          <!-- 12. Scroll & reveal -->
+          <article class="showcase__card b-12" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
+            <div class="showcase__card-head">
+              <div>
+                <h2>[ahigScrollHide] · [ahigReveal] · [ahigTextAnimate]</h2>
+                <p>Scroll passivo fora da NgZone, IntersectionObserver e entrada sem ocultar o HTML SSR</p>
+              </div>
+              <ahig-badge tone="success">Micro-interações</ahig-badge>
+            </div>
+
+            <div class="sc-scroll" id="showcase-scroll-demo">
+              <header
+                class="sc-scroll__header"
+                ahigGlass="surface-bar"
+                ahigSpotlight
+                [ahigScrollHide]="true"
+                ahigScrollHideContainer="#showcase-scroll-demo"
+              >
+                <strong>Role para esconder esta barra</strong>
+                <span>Volte para cima para revelar</span>
+              </header>
+
+              <div class="sc-scroll__body">
+                <p class="showcase__subtitle" ahigTextAnimate="fade-up">
+                  Este bloco usa <code>[ahigTextAnimate]</code> sem dividir nós do Angular.
+                </p>
+                @for (row of [1, 2, 3, 4, 5]; track row) {
+                  <div class="sc-scroll__row" ahigReveal="fade-up">
+                    <span class="sc-scroll__index">0{{ row }}</span>
+                    <span>Conteúdo revelado por IntersectionObserver, com fallback visível no SSR.</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </article>
+        }
+
         @if (showSection('surfaces')) {
           <!-- 5. Card -->
-          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06">
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-card</h2>
@@ -485,7 +1089,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
 
           <!-- 6. Empty State -->
-          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06">
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-empty-state</h2>
@@ -520,7 +1124,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
 
           <!-- 7. Accordion -->
-          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06">
+          <article class="showcase__card b-4" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-accordion</h2>
@@ -543,7 +1147,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
 
           <!-- 8. KPI Tile -->
-          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06">
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-kpi-tile</h2>
@@ -585,7 +1189,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
           </article>
 
           <!-- 9. Navegação, Tabs, Header & Drawer (Passo 3) -->
-          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06">
+          <article class="showcase__card b-6" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>ahig-navigation-bar, tabs, sidebar & drawer</h2>
@@ -676,7 +1280,7 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
 
         @if (showSection('material')) {
           <!-- 7. Ponte Material 3 Fallback -->
-          <article class="showcase__card b-12" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06">
+          <article class="showcase__card b-12" ahigGlass="surface-card" ahigSpotlight [ahigElastic]="0.06" ahigElasticScope="card">
             <div class="showcase__card-head">
               <div>
                 <h2>Ponte Fallback Material 3 (<code>_material-bridge.scss</code>)</h2>
@@ -804,6 +1408,8 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
     .sc-split, .showcase__surface-grid, .showcase__empty-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--ahig-space-3); width: 100%; align-items: start; }
     .showcase__surface-grid, .showcase__empty-grid { align-items: stretch; }
     .showcase__progress-row { display: flex; align-items: center; gap: var(--ahig-space-3); }
+    .showcase__chip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .showcase__chip-demo { display: flex; flex-direction: column; gap: var(--ahig-space-2); }
 
     .sc-mf { display: flex; flex-direction: column; gap: 6px; }
     .sc-ml { font-size: var(--ahig-font-size-footnote); font-weight: var(--ahig-font-weight-semibold); }
@@ -812,6 +1418,8 @@ type ShowcaseCategory = 'all' | 'controls' | 'dialogs' | 'surfaces' | 'material'
 })
 export class ShowcasePage {
   private readonly dialog = inject(AhigDialogService);
+  private readonly confirmDialog = inject(AhigConfirmDialogService);
+  private readonly toast = inject(AhigToastService);
   private readonly gsapPresets = inject(GsapPresetsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
@@ -824,6 +1432,9 @@ export class ShowcasePage {
     { value: 'all', label: 'Todos' },
     { value: 'controls', label: 'Controles' },
     { value: 'dialogs', label: 'Diálogos' },
+    { value: 'overlays', label: 'Overlays' },
+    { value: 'advanced', label: 'Avançados' },
+    { value: 'media', label: 'Mídia' },
     { value: 'surfaces', label: 'Superfícies' },
     { value: 'material', label: 'Fallback M3' },
   ];
@@ -860,6 +1471,58 @@ export class ShowcasePage {
   readonly m3Toggle = signal(true);
   readonly buttonLoading = signal(false);
   readonly lastDialogResult = signal<number | null>(null);
+  readonly chipSingle = signal<AhigChipValue>('angular');
+  readonly chipMultiple = signal<AhigChipValue>(['ssr']);
+  readonly chipRemoved = signal<string | null>(null);
+  readonly lightboxOpen = signal(false);
+  readonly lightboxIndex = signal(0);
+  readonly counterValue = signal(1284);
+  readonly lightboxItems: readonly AhigLightboxItem[] = [
+    {
+      src: showcaseArtwork('', '#1d4ed8', '#7c3aed', '#38bdf8'),
+      alt: 'Composição abstrata em vidro azul e prisma',
+      title: 'Camadas de vidro',
+      description: 'Bordas especulares, refração e profundidade em uma composição AHIG.',
+    },
+    {
+      src: showcaseArtwork('', '#0f766e', '#059669', '#5eead4'),
+      alt: 'Composição abstrata em verde esmeralda',
+      title: 'Física em movimento',
+      description: 'Spring, Flip e aceleração por GPU em harmonia com os tokens de movimento.',
+    },
+    {
+      src: showcaseArtwork('', '#9333ea', '#db2777', '#fda4af'),
+      alt: 'Composição abstrata em magenta e violeta',
+      title: 'Sistema de tokens',
+      description: 'Cores, espaçamento e tipografia derivados de uma única fonte de verdade.',
+    },
+  ];
+  readonly carouselSlides: readonly string[] = [
+    showcaseArtwork('', '#0284c7', '#4f46e5', '#7dd3fc'),
+    showcaseArtwork('', '#047857', '#0891b2', '#6ee7b7'),
+    showcaseArtwork('', '#c2410c', '#be185d', '#fdba74'),
+  ];
+  readonly mediaPoster = showcaseArtwork('Optical Frame', '#1d4ed8', '#0891b2', '#67e8f9');
+  readonly videoPoster = showcaseArtwork('', '#be185d', '#4338ca', '#fbbf24');
+  readonly rowSelectedA = signal(true);
+  readonly rowSelectedB = signal(false);
+  readonly actionSheetOpen = signal(false);
+  readonly searchDemo = signal('');
+  readonly stepActive = signal(1);
+  readonly stepperSteps: readonly AhigStep[] = [
+    { label: 'Conta', description: 'Dados básicos' },
+    { label: 'Preferências', description: 'Tema e motion' },
+    { label: 'Revisão', description: 'Confirmar' },
+  ];
+  readonly colorValue = signal('#2563eb');
+  readonly colorOptions: readonly AhigColorWellColor[] = [
+    { value: '#2563eb', label: 'Azul' },
+    { value: '#0f766e', label: 'Verde' },
+    { value: '#9333ea', label: 'Roxo' },
+    { value: '#ec4899', label: 'Rosa' },
+    { value: '#f59e0b', label: 'Âmbar' },
+    { value: '#64748b', label: 'Cinza' },
+  ];
 
   private staggerAnim?: AhigAnimation;
 
@@ -879,7 +1542,7 @@ export class ShowcasePage {
 
     queueMicrotask(() => {
       const cards = this.cardsGridRef()?.nativeElement.querySelectorAll('.showcase__card');
-      if (cards && cards.length > 0) {
+      if (cards && cards.length > 0 && this.prefs.motionAllowed('card')) {
         this.staggerAnim?.kill();
         this.staggerAnim = this.gsapPresets.stagger(
           cards,
@@ -897,6 +1560,41 @@ export class ShowcasePage {
 
   onStackCreated(label: string): void {
     this.stackOptions.update((items) => [...items, { label, value: label, subtitle: 'Criado agora', badge: 'Novo' }]);
+  }
+
+  openContextMenu(event: MouseEvent, menu: AhigContextMenuComponent): void {
+    event.preventDefault();
+    menu.open(event.clientX, event.clientY);
+  }
+
+  openLightbox(index: number): void {
+    this.lightboxIndex.set(index);
+    this.lightboxOpen.set(true);
+  }
+
+  adjustCounter(delta: number): void {
+    this.counterValue.update((value) => Math.max(0, value + delta));
+  }
+
+  notify(message: string, tone: 'success' | 'info' | 'warning' | 'error' = 'success'): void {
+    this.toast.show(message, { tone });
+  }
+
+  async confirmDelete(): Promise<void> {
+    const confirmed = await this.confirmDialog.confirm({
+      title: 'Excluir item',
+      message: 'Esta ação não pode ser desfeita. O item será removido do catálogo.',
+      confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
+      tone: 'destructive',
+    });
+
+    this.notify(confirmed ? 'Item excluído' : 'Ação cancelada', confirmed ? 'success' : 'info');
+  }
+
+  onChipRemoved(value: string): void {
+    this.chipRemoved.set(value);
+    this.notify(`Chip "${value}" removido`, 'info');
   }
 
   openSingleDialog(triggerEl: HTMLElement): void {

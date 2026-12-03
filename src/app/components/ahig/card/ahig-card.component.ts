@@ -40,6 +40,7 @@ export type AhigCardPadding = 'none' | 'compact' | 'regular' | 'spacious';
       [ahigSpotlight]="usesSpotlight()"
       [ahigSpotlightRadius]="240"
       [ahigElastic]="interactive() ? 0.07 : 0"
+      ahigElasticScope="card"
       [ahigElasticMaxOffset]="6"
       [ahigElasticMaxStretch]="0.025"
     >

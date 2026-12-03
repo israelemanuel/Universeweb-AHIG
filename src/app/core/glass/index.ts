@@ -12,3 +12,4 @@ export * from './glass-spotlight.service';
 export * from './liquid-glass.directive';
 export * from './spotlight-border.directive';
 export * from './elastic-glass.directive';
+export * from './glass-preset-overrides.service';

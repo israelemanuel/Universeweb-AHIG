@@ -187,3 +187,27 @@ $ahig-preset-css: (
 //  - O anel Fresnel/rim light e o spotlight são responsabilidade de
 //    `[ahigSpotlight]` + estilos do componente.
 // =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// Grau do efeito de vidro (0–2) — controlado por GlassPreferencesService
+// -----------------------------------------------------------------------------
+
+// 0 — flat: nenhum blur/refração; superfície sólida legível.
+[data-glass-level='0'] [ahigGlass],
+[data-glass-level='0'] .ahig-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--ahig-glass-solid-background);
+}
+
+// 1 — seletivo: cards apenas com background blur (sem SVG/refração).
+[data-glass-level='1'] [ahigGlass][data-glass-preset='surface-card'] {
+  backdrop-filter: blur(var(--ahig-glass-blur, 18px));
+}
+
+// Campos e selects: no nível seletivo usam apenas o tint/superfície, evitando
+// uma segunda refração sobre o blur do card.
+[data-glass-level='1'] [ahigGlass][data-glass-preset='surface-input'] {
+  backdrop-filter: none;
+}

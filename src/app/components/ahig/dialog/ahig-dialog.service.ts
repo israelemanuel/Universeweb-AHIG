@@ -82,7 +82,7 @@ export class AhigDialogService {
     config: AhigDialogConfig<D> = {},
   ): AhigDialogRef<R> {
     const triggerRect = this.resolveTriggerRect(config.trigger);
-    const disableClose = config.disableClose ?? true;
+    const disableClose = config.disableClose ?? false;
 
     const positionStrategy = this.overlay
       .position()

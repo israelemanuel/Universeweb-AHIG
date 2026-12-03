@@ -33,9 +33,11 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { GlassPresetOverridesService } from './glass-preset-overrides.service';
+export type AhigGlassDepth = 'auto' | 'root' | 'nested';
+
 import {
   DEFAULT_GLASS_PRESET,
-  getGlassPreset,
   glassPresetCssVariables,
   isGlassPresetId,
   type GlassPreset,
@@ -52,6 +54,7 @@ export class LiquidGlassDirective implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly presetOverrides = inject(GlassPresetOverridesService);
 
   /** Preset aplicado (`GlassPresetId`) ou objeto de preset customizado. */
   readonly ahigGlass = input<GlassPresetId | GlassPreset>(DEFAULT_GLASS_PRESET);
@@ -68,6 +71,13 @@ export class LiquidGlassDirective implements OnInit {
   /** Desliga o material sem remover a diretiva do template. */
   readonly ahigGlassDisabled = input(false);
 
+  /**
+   * Profundidade do vidro. `auto` detecta um ancestral já vítreo e evita
+   * empilhar um segundo `backdrop-filter`; `root` força uma nova pilha e
+   * `nested` força superfície sem filtro.
+   */
+  readonly ahigGlassDepth = input<AhigGlassDepth>('auto');
+
   private readonly appliedClasses: string[] = [];
   private readonly appliedVariables: string[] = [];
 
@@ -80,11 +90,15 @@ export class LiquidGlassDirective implements OnInit {
       this.ahigGlassTint();
       this.ahigGlassFilter();
       this.ahigGlassDisabled();
+      this.ahigGlassDepth();
 
       this.applyCurrent();
     });
 
-    afterNextRender(() => this.detectSupport());
+    afterNextRender(() => {
+      this.detectSupport();
+      this.renderer.setAttribute(this.elementRef.nativeElement, 'data-glass-depth', this.resolveDepth());
+    });
 
     this.destroyRef.onDestroy(() => this.cleanup());
   }
@@ -107,6 +121,7 @@ export class LiquidGlassDirective implements OnInit {
 
     this.renderer.removeAttribute(element, 'data-glass-disabled');
     this.renderer.setAttribute(element, 'data-glass-preset', preset.id);
+    this.renderer.setAttribute(element, 'data-glass-depth', this.resolveDepth());
 
     // O modo é decidido pela detecção do browser; no SSR/primeiro paint o
     // caminho completo é assumido (o CSS ainda protege via @supports).
@@ -137,14 +152,39 @@ export class LiquidGlassDirective implements OnInit {
 
   private resolvePreset(value: GlassPresetId | GlassPreset): GlassPreset {
     if (typeof value === 'string') {
-      return getGlassPreset(value);
+      return this.presetOverrides.effectivePreset(value);
     }
 
     if (value && typeof value === 'object' && isGlassPresetId(value.id)) {
       return value;
     }
 
-    return getGlassPreset(DEFAULT_GLASS_PRESET);
+    return this.presetOverrides.effectivePreset(DEFAULT_GLASS_PRESET);
+  }
+
+  /**
+   * Resolve a profundidade do vidro:
+   * - input explícito `root`/`nested`;
+   * - `auto`: procura um ancestral `[ahigGlass]`/`.ahig-glass` e, se houver,
+   *   vira `nested` para não empilhar um segundo backdrop-filter.
+   */
+  private resolveDepth(): 'root' | 'nested' {
+    const explicit = this.ahigGlassDepth();
+    if (explicit === 'root' || explicit === 'nested') {
+      return explicit;
+    }
+
+    let ancestor = this.elementRef.nativeElement.parentElement;
+
+    while (ancestor) {
+      if (ancestor.hasAttribute('ahigGlass') || ancestor.classList.contains('ahig-glass')) {
+        return 'nested';
+      }
+
+      ancestor = ancestor.parentElement;
+    }
+
+    return 'root';
   }
 
   /**
@@ -201,6 +241,7 @@ export class LiquidGlassDirective implements OnInit {
     this.resetApplied();
     this.renderer.removeAttribute(element, 'data-glass-preset');
     this.renderer.removeAttribute(element, 'data-glass-disabled');
+    this.renderer.removeAttribute(element, 'data-glass-depth');
     // `data-glass-mode` é preservado: outra instância/troca de preset o reutiliza.
   }
 }

@@ -17,7 +17,9 @@ import {
   AhigBadgeComponent,
   AhigButtonComponent,
   AhigDialogService,
+  AhigGlassLevelComponent,
   AhigIconComponent,
+  AhigMotionLevelComponent,
   AhigProgressComponent,
   AhigSegmentedControlComponent,
   AhigTextFieldComponent,
@@ -44,7 +46,9 @@ import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
     LiquidGlassDirective,
     SpotlightBorderDirective,
     AhigButtonComponent,
+    AhigGlassLevelComponent,
     AhigIconComponent,
+    AhigMotionLevelComponent,
     AhigBadgeComponent,
     AhigTextFieldComponent,
     AhigToggleComponent,
@@ -75,25 +79,17 @@ import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
         </div>
 
         <div class="login__controls">
-          <ahig-button
-            size="compact"
-            variant="glass"
-            [ariaLabel]="prefs.reduceTransparency() ? 'Restaurar transparência' : 'Reduzir transparência'"
-            (pressed)="prefs.setReduceTransparency(!prefs.reduceTransparency())"
-          >
-            <ahig-icon name="layers" [size]="14" />
-            {{ prefs.reduceTransparency() ? 'Sólido' : 'Vidro' }}
-          </ahig-button>
+          <ahig-glass-level
+            ariaLabel="Grau de vidro"
+            [value]="prefs.glassLevel()"
+            (valueChange)="prefs.setGlassLevel($event)"
+          />
 
-          <ahig-button
-            size="compact"
-            variant="glass"
-            [ariaLabel]="prefs.reduceMotion() ? 'Ativar animações' : 'Reduzir animações'"
-            (pressed)="prefs.setReduceMotion(!prefs.reduceMotion())"
-          >
-            <ahig-icon name="motion" [size]="14" />
-            {{ prefs.reduceMotion() ? 'Sem mola' : 'Mola GPU' }}
-          </ahig-button>
+          <ahig-motion-level
+            ariaLabel="Grau de movimento"
+            [value]="prefs.motionLevel()"
+            (valueChange)="prefs.setMotionLevel($event)"
+          />
 
           <ahig-button
             size="compact"
@@ -127,6 +123,7 @@ import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
           [ahigSpotlightRadius]="280"
           [ahigElastic]="0.08"
           [ahigElasticMaxOffset]="6"
+          ahigElasticScope="card"
           aria-labelledby="ahig-login-title"
         >
           <div class="login__card-head">
@@ -238,13 +235,11 @@ import { AhigDemoBadgeComponent } from '../shared/demo-badge.component';
           <footer class="login__footer">
             <span class="login__footer-hint">Acesso rápido de desenvolvimento</span>
             <div class="login__footer-links">
-              <ahig-button variant="glass" size="compact" routerLink="/showcase">
-                Ver Showcase
-              </ahig-button>
-              <ahig-button variant="tinted" size="compact" routerLink="/studio/glass-editor">
+              <a class="ahig-demo-link" routerLink="/showcase">Ver Showcase</a>
+              <a class="ahig-demo-link ahig-demo-link--tinted" routerLink="/studio/glass-editor">
                 <ahig-icon name="sliders" [size]="14" />
                 Editor Base64
-              </ahig-button>
+              </a>
             </div>
           </footer>
         </section>

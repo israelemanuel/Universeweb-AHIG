@@ -239,7 +239,7 @@ O fallback de Safari/Firefox é o material sem refração (`blur + saturate + ti
 - Prefira `reduceTransparency` em dispositivos fracos (remove filtros).
 - Não anime `backdrop-filter`/`filter`; anime opacidade/transform.
 - View Transition `lens` dura 720 ms; considere reduzir em produtos com muitas navegações.
-- O registro gera 12 mapas no cliente na hidratação; isso é custo de bootstrap (a otimizar).
+- O registro gera 15 mapas no cliente na hidratação; isso é custo de bootstrap (a otimizar).
 
 ---
 

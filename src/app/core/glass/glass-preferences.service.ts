@@ -40,6 +40,90 @@ export type AhigColorScheme = 'light' | 'dark' | 'system';
 /** Esquema efetivamente aplicado (nunca `system`). */
 export type AhigResolvedColorScheme = 'light' | 'dark';
 
+/**
+ * Grau de movimento do sistema:
+ * - `0` — nenhum movimento;
+ * - `1` — mínimo: controles, overlays, player, textos, abas e drawers; cards estáticos;
+ * - `2` — máximo: movimento em tudo.
+ */
+export type AhigMotionLevel = 0 | 1 | 2;
+
+/** Escopo de movimento usado por diretivas/componentes. */
+export type AhigMotionScope =
+  | 'control'
+  | 'overlay'
+  | 'player'
+  | 'text'
+  | 'tab'
+  | 'drawer'
+  | 'card'
+  | 'other';
+
+export interface AhigMotionLevelOption {
+  readonly value: AhigMotionLevel;
+  readonly label: string;
+  readonly description: string;
+}
+
+export const AHIG_MOTION_LEVELS: readonly AhigMotionLevelOption[] = Object.freeze([
+  {
+    value: 0,
+    label: 'Nenhum',
+    description: 'Remove todo o movimento e a física; estados mudam instantaneamente.',
+  },
+  {
+    value: 1,
+    label: 'Mínimo',
+    description: 'Botões, overlays, player, textos, abas e drawers. Cards ficam estáticos.',
+  },
+  {
+    value: 2,
+    label: 'Máximo',
+    description: 'Movimento em tudo, inclusive nos cards.',
+  },
+]);
+
+/**
+ * Grau do efeito de vidro:
+ * - `0` — flat: sem blur/refração;
+ * - `1` — seletivo: vidro em botões, overlays, tabs e thumbs; cards só com blur;
+ * - `2` — completo: vidro em tudo.
+ */
+export type AhigGlassLevel = 0 | 1 | 2;
+
+export interface AhigGlassLevelOption {
+  readonly value: AhigGlassLevel;
+  readonly label: string;
+  readonly description: string;
+}
+
+export const AHIG_GLASS_LEVELS: readonly AhigGlassLevelOption[] = Object.freeze([
+  {
+    value: 0,
+    label: 'Flat',
+    description: 'Remove blur, refração e spotlight dos vidros.',
+  },
+  {
+    value: 1,
+    label: 'Seletivo',
+    description: 'Vidro completo em botões, overlays, tabs e thumbs; cards apenas com blur.',
+  },
+  {
+    value: 2,
+    label: 'Completo',
+    description: 'Vidro com refração em todas as superfícies, inclusive cards.',
+  },
+]);
+
+const MINIMAL_MOTION_SCOPES: ReadonlySet<AhigMotionScope> = new Set([
+  'control',
+  'overlay',
+  'player',
+  'text',
+  'tab',
+  'drawer',
+]);
+
 export interface GlassPreferencesConfig {
   /** Persistir overrides manuais em `localStorage` (padrão: `true`). */
   readonly persist?: boolean;
@@ -51,6 +135,10 @@ export interface GlassPreferencesConfig {
   readonly defaultReduceTransparency?: boolean | null;
   /** Override manual inicial de movimento (padrão: `null` = sistema). */
   readonly defaultReduceMotion?: boolean | null;
+  /** Nível inicial de movimento (padrão: segue o sistema, 0 ou 2). */
+  readonly defaultMotionLevel?: AhigMotionLevel | null;
+  /** Nível inicial do efeito de vidro (padrão: 2). */
+  readonly defaultGlassLevel?: AhigGlassLevel;
   /** Spotlight na borda habilitado por padrão (padrão: `true`). */
   readonly defaultSpotlight?: boolean;
 }
@@ -68,6 +156,8 @@ interface ResolvedConfig {
   readonly defaultColorScheme: AhigColorScheme;
   readonly defaultReduceTransparency: boolean | null;
   readonly defaultReduceMotion: boolean | null;
+  readonly defaultMotionLevel: AhigMotionLevel | null;
+  readonly defaultGlassLevel: AhigGlassLevel;
   readonly defaultSpotlight: boolean;
 }
 
@@ -75,6 +165,8 @@ interface PersistedPreferences {
   readonly colorScheme?: AhigColorScheme;
   readonly reduceTransparency?: boolean | null;
   readonly reduceMotion?: boolean | null;
+  readonly motionLevel?: AhigMotionLevel | null;
+  readonly glassLevel?: AhigGlassLevel;
   readonly spotlight?: boolean;
 }
 
@@ -98,6 +190,8 @@ export class GlassPreferencesService {
     defaultColorScheme: 'system',
     defaultReduceTransparency: null,
     defaultReduceMotion: null,
+    defaultMotionLevel: null,
+    defaultGlassLevel: 1,
     defaultSpotlight: true,
     ...inject(GLASS_PREFERENCES_CONFIG, { optional: true }),
   };
@@ -113,11 +207,14 @@ export class GlassPreferencesService {
   private readonly manualReduceTransparency = signal<boolean | null>(
     this.config.defaultReduceTransparency,
   );
-  private readonly manualReduceMotion = signal<boolean | null>(this.config.defaultReduceMotion);
+  private readonly manualMotionLevel = signal<AhigMotionLevel | null>(
+    this.config.defaultMotionLevel ?? (this.config.defaultReduceMotion === true ? 0 : null),
+  );
   private readonly colorSchemePreferenceSignal = signal<AhigColorScheme>(
     this.config.defaultColorScheme,
   );
   private readonly spotlightSignal = signal<boolean>(this.config.defaultSpotlight);
+  private readonly glassLevelSignal = signal<AhigGlassLevel>(this.config.defaultGlassLevel);
 
   private readonly readySignal = signal(false);
 
@@ -127,10 +224,19 @@ export class GlassPreferencesService {
     () => this.manualReduceTransparency() ?? this.systemReduceTransparency(),
   );
 
-  /** Movimento reduzido efetivo (manual OU sistema). */
-  readonly reduceMotion: Signal<boolean> = computed(
-    () => this.manualReduceMotion() ?? this.systemReduceMotion(),
-  );
+  /**
+   * Nível efetivo de movimento (manual ou sistema). No sistema com
+   * `prefers-reduced-motion`, o default é `0`; um override manual pode
+   * escolher `1`/`2` explicitamente.
+   */
+  readonly motionLevel: Signal<AhigMotionLevel> = computed(() => {
+    const manual = this.manualMotionLevel();
+    if (manual !== null) return manual;
+    return this.systemReduceMotion() ? 0 : 2;
+  });
+
+  /** Compatibilidade: `true` somente quando o nível efetivo é `0`. */
+  readonly reduceMotion: Signal<boolean> = computed(() => this.motionLevel() === 0);
 
   /** Esquema de cores efetivo (Light/Dark) já resolvido. */
   readonly colorScheme: Signal<AhigResolvedColorScheme> = computed<AhigResolvedColorScheme>(() => {
@@ -152,6 +258,9 @@ export class GlassPreferencesService {
   /** `true` quando o halo spotlight na borda está habilitado. */
   readonly spotlightEnabled: Signal<boolean> = this.spotlightSignal.asReadonly();
 
+  /** Grau efetivo do efeito de vidro. */
+  readonly glassLevel: Signal<AhigGlassLevel> = this.glassLevelSignal.asReadonly();
+
   /** `true` depois que o cliente leu matchMedia/storage e sincronizou o DOM. */
   readonly ready: Signal<boolean> = this.readySignal.asReadonly();
 
@@ -159,9 +268,10 @@ export class GlassPreferencesService {
   readonly hasManualOverrides: Signal<boolean> = computed(
     () =>
       this.manualReduceTransparency() !== null ||
-      this.manualReduceMotion() !== null ||
+      this.manualMotionLevel() !== null ||
       this.colorSchemePreferenceSignal() !== 'system' ||
-      this.spotlightSignal() !== this.config.defaultSpotlight,
+      this.spotlightSignal() !== this.config.defaultSpotlight ||
+      this.glassLevelSignal() !== this.config.defaultGlassLevel,
   );
 
   private mediaCleanups: Array<() => void> = [];
@@ -193,10 +303,25 @@ export class GlassPreferencesService {
     this.persist();
   }
 
-  /** `true` força movimento reduzido; `false` reabilita; `null` = sistema. */
-  setReduceMotion(value: boolean | null): void {
-    this.manualReduceMotion.set(value);
+  /** Define o grau de movimento (0–2). */
+  setMotionLevel(value: AhigMotionLevel): void {
+    const next = Math.min(2, Math.max(0, Math.trunc(value))) as AhigMotionLevel;
+    this.manualMotionLevel.set(next);
     this.persist();
+  }
+
+  /** Compatibilidade: mapeia `true` → 0 e `false` → 2; `null` = sistema. */
+  setReduceMotion(value: boolean | null): void {
+    this.manualMotionLevel.set(value === null ? null : value ? 0 : 2);
+    this.persist();
+  }
+
+  /** Permite movimento neste escopo no nível atual. */
+  motionAllowed(scope: AhigMotionScope = 'control'): boolean {
+    const level = this.motionLevel();
+    if (level === 0) return false;
+    if (level === 2) return true;
+    return MINIMAL_MOTION_SCOPES.has(scope);
   }
 
   /** Define a preferência de esquema de cores (`light` | `dark` | `system`). */
@@ -221,12 +346,20 @@ export class GlassPreferencesService {
     this.setSpotlightEnabled(!this.spotlightEnabled());
   }
 
+  /** Define o grau do efeito de vidro (0 flat, 1 seletivo, 2 completo). */
+  setGlassLevel(level: AhigGlassLevel): void {
+    const next = Math.min(2, Math.max(0, Math.trunc(level))) as AhigGlassLevel;
+    this.glassLevelSignal.set(next);
+    this.persist();
+  }
+
   /** Remove todos os overrides manuais e volta a seguir o sistema. */
   reset(): void {
     this.manualReduceTransparency.set(null);
-    this.manualReduceMotion.set(null);
+    this.manualMotionLevel.set(null);
     this.colorSchemePreferenceSignal.set('system');
     this.spotlightSignal.set(this.config.defaultSpotlight);
+    this.glassLevelSignal.set(this.config.defaultGlassLevel);
     this.removePersisted();
   }
 
@@ -242,6 +375,8 @@ export class GlassPreferencesService {
     root.setAttribute('data-theme', this.colorScheme());
     root.setAttribute('data-reduce-transparency', String(this.reduceTransparency()));
     root.setAttribute('data-reduce-motion', String(this.reduceMotion()));
+    root.setAttribute('data-motion-level', String(this.motionLevel()));
+    root.setAttribute('data-glass-level', String(this.glassLevel()));
     root.setAttribute('data-spotlight', String(this.spotlightEnabled()));
     root.style.colorScheme = this.colorScheme();
   }
@@ -350,12 +485,19 @@ export class GlassPreferencesService {
         this.manualReduceTransparency.set(parsed.reduceTransparency ?? null);
       }
 
-      if (typeof parsed.reduceMotion === 'boolean' || parsed.reduceMotion === null) {
-        this.manualReduceMotion.set(parsed.reduceMotion ?? null);
+      if (parsed.motionLevel === 0 || parsed.motionLevel === 1 || parsed.motionLevel === 2) {
+        this.manualMotionLevel.set(parsed.motionLevel);
+      } else if (typeof parsed.reduceMotion === 'boolean' || parsed.reduceMotion === null) {
+        // Migração das versões anteriores (sem grau de movimento).
+        this.manualMotionLevel.set(parsed.reduceMotion === null ? null : parsed.reduceMotion ? 0 : 2);
       }
 
       if (typeof parsed.spotlight === 'boolean') {
         this.spotlightSignal.set(parsed.spotlight);
+      }
+
+      if (parsed.glassLevel === 0 || parsed.glassLevel === 1 || parsed.glassLevel === 2) {
+        this.glassLevelSignal.set(parsed.glassLevel);
       }
     } catch {
       // Storage bloqueado (modo privado / política) — segue com defaults.
@@ -376,7 +518,9 @@ export class GlassPreferencesService {
     const payload: PersistedPreferences = {
       colorScheme: this.colorSchemePreferenceSignal(),
       reduceTransparency: this.manualReduceTransparency(),
-      reduceMotion: this.manualReduceMotion(),
+      motionLevel: this.manualMotionLevel(),
+      glassLevel: this.glassLevelSignal(),
+      reduceMotion: this.reduceMotion(),
       spotlight: this.spotlightSignal(),
     };
 

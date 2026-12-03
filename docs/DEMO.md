@@ -32,6 +32,20 @@ Route config: [app.routes.ts](../src/app/app.routes.ts).
 | `ahig-text-field` | ✅ (e-mail/senha) | ✅ (busca demo) | — |
 | `ahig-card` | — | ✅ (4 variantes + slots) | — |
 | `ahig-empty-state` | — | ✅ (normal + compact) | — |
+| `ahig-menu` / `ahig-menu-item` | — | ✅ (Overlays) | — |
+| `ahig-split-button` | — | ✅ (Overlays) | — |
+| `ahig-confirm-dialog` | — | ✅ (Overlays) | — |
+| `ahig-toast` | — | ✅ (Overlays, container global) | — |
+| `ahig-chip` / `ahig-chip-group` | — | ✅ (Overlays) | — |
+| `ahig-carousel` / `ahig-carousel-slide` | — | ✅ (Mídia) | — |
+| `ahig-lightbox` | — | ✅ (Mídia) | — |
+| `ahig-media-box` | — | ✅ (Mídia) | — |
+| `ahig-counter` | — | ✅ (Mídia) | — |
+| `[ahigScrollHide]` / `[ahigReveal]` / `[ahigTextAnimate]` | — | ✅ (Mídia) | — |
+| `ahig-toolbar` / `ahig-list` / `ahig-list-row` | — | ✅ (Avançados) | — |
+| `ahig-popover` / `ahig-context-menu` | — | ✅ (Avançados) | — |
+| `ahig-action-sheet` | — | ✅ (Avançados) | — |
+| `ahig-search-field` / `ahig-stepper` / `ahig-color-well` | — | ✅ (Avançados) | — |
 | `ahig-dialog` / `AhigDialogService` | ✅ (recuperação) | ✅ (single + double) | — |
 | `[ahigGlass]` | ✅ | ✅ | ✅ |
 | `[ahigSpotlight]` | ✅ | ✅ | ✅ |
@@ -57,6 +71,10 @@ Route config: [app.routes.ts](../src/app/app.routes.ts).
 ### `/showcase`
 
 - Catálogo visual de todas as variantes (button, badge, field, toggle, slider, progress, dialogs, card, empty state).
+- Overlays/feedback: menu, split button, confirm dialog, toast e chips (single/multiple/none).
+- Mídia/micro-interações: carousel com autoplay/pausa, lightbox com zoom, media box, counter e diretivas de scroll/reveal.
+- Avançados: toolbar/list, popover/context menu, action sheet, search field, stepper e color well.
+- Header: **Grau de vidro** e **Grau de movimento** (dropdown + slider de 3 paradas).
 - Fallback Material 3 e a ponte `--ahig-* → --mat-sys-*`.
 - Filtro de categorias e grid Flex-First.
 - Dialogs single/double e retorno do resultado para a página.
@@ -65,8 +83,12 @@ Route config: [app.routes.ts](../src/app/app.routes.ts).
 ### `/studio/glass-editor`
 
 - Calibração ao vivo de geometria, curvatura, bevel, edge softness, ruído, blur, saturação, tint, rim e aberração.
+- Graus de vidro e movimento do sistema também no painel de acessibilidade do Studio.
 - Geração do displacement map + cópia Base64/JSON.
-- Filtro SVG local (`ahig-studio-live-filter`) sem duplicar os 12 IDs globais.
+- Filtro SVG local (`ahig-studio-live-filter`) para preview em tempo real.
+- **“Aplicar ao sistema”**: publica o preset no `GlassPresetOverridesService`, atualiza o registry SVG e todos os `[ahigGlass]` por ID, e persiste em `localStorage`.
+- **“Remover do sistema”**: volta o preset ao valor base e restaura o preview local ao preset base.
+- Ao recarregar, o preset aplicado é restaurado no registry, nos componentes e nos controles do Studio.
 - Preview com CdkDrag, spotlight, elasticidade e redução de movimento.
 - Não é uma tela de usuário final; é ferramenta de manutenção da library.
 

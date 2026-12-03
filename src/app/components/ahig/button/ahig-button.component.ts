@@ -36,6 +36,8 @@ export type AhigButtonSize = 'compact' | 'regular';
       [class.ahig-button--compact]="size() === 'compact'"
       [class.ahig-button--full]="fullWidth()"
       [class.ahig-button--loading]="loading()"
+      [class.ahig-button--shape-start]="shape() === 'start'"
+      [class.ahig-button--shape-end]="shape() === 'end'"
       [ahigGlass]="preset()"
       [ahigGlassDisabled]="variant() === 'plain'"
       [ahigSpotlight]="variant() !== 'plain' && !disabled()"
@@ -86,11 +88,7 @@ export type AhigButtonSize = 'compact' | 'regular';
       font-weight: var(--ahig-font-weight-semibold);
       letter-spacing: var(--ahig-tracking-tight);
       line-height: 1;
-      text-decoration: none;
       white-space: nowrap;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
       overflow: hidden;
       transition:
         background-color var(--ahig-duration-fast) var(--ahig-ease-out),
@@ -127,9 +125,6 @@ export type AhigButtonSize = 'compact' | 'regular';
       position: relative;
       z-index: 2;
       display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--ahig-gap-tight);
     }
 
     .ahig-button--compact {
@@ -150,6 +145,14 @@ export type AhigButtonSize = 'compact' | 'regular';
       width: var(--ahig-control-height-compact);
       min-width: var(--ahig-control-height-compact);
       min-height: var(--ahig-control-height-compact);
+    }
+
+    .ahig-button--shape-start {
+      border-radius: var(--ahig-radius-pill) var(--ahig-radius-xs) var(--ahig-radius-xs) var(--ahig-radius-pill);
+    }
+
+    .ahig-button--shape-end {
+      border-radius: var(--ahig-radius-xs) var(--ahig-radius-pill) var(--ahig-radius-pill) var(--ahig-radius-xs);
     }
 
     .ahig-button--full {
@@ -250,6 +253,8 @@ export class AhigButtonComponent {
 
   readonly variant = input<AhigButtonVariant>('glass');
   readonly size = input<AhigButtonSize>('regular');
+  /** Forma do botão; `start`/`end` são usados para compor split buttons. */
+  readonly shape = input<'pill' | 'start' | 'end'>('pill');
   readonly icon = input(false, { transform: booleanAttribute });
   readonly fullWidth = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });

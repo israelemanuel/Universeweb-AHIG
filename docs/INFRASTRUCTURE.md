@@ -21,15 +21,18 @@
 | `provideRouter(routes, withViewTransitions())` | ✅ (+ direção push/pop) |
 | Tokens AHIG + ponte M3 + acessibilidade + view transitions | ✅ |
 | `GlassPreferencesService`, `GsapPresetsService` | ✅ |
-| 12 presets + `DisplacementMapService` + registry SVG | ✅ |
-| `[ahigGlass]`, `[ahigSpotlight]` | ✅ |
+| 15 presets + `DisplacementMapService` + registry SVG | ✅ |
+| `[ahigGlass]`, `[ahigGlassDepth]`, `[ahigSpotlight]` | ✅ |
 | Rotas `/login`, `/showcase`, `/studio/glass-editor` (lazy, **telas de demo**) | ✅ |
-| Componentes AHIG (onda 1 + dialogs + card/empty-state) | ✅ ver [COMPONENTS.md](COMPONENTS.md) |
+| Componentes AHIG (onda 1 + dialogs + card/empty + Passos 4–5 + Etapa B + motion/glass degree) | ✅ ver [COMPONENTS.md](COMPONENTS.md) |
 | `[ahigElastic]`, `[ahigGlassFilter]`, lente `lens` | ✅ |
 | API pública consolidada (`src/app/public-api.ts`) | ✅ (fonte da futura lib) |
 | `npm run build` (browser + server + prerender) | ✅ 3 rotas prerenderizadas, 0 erros |
 | `npm run check:rules` (regras de biblioteca) | ✅ |
 | Auditoria SSR de `window`/`document` | ✅ (apenas `DOCUMENT` injetado + guards) |
+| Auditoria Fase 5: reduced motion/transparency, foco e budgets | ✅ Chromium headless + SSR; Safari/Firefox pendentes de runner |
+| `@layer` CSS / Tailwind | 🟡 decisão registrada em [TAILWIND.md](TAILWIND.md#41-status-da-auditoria-fase-5); requer pacote |
+| Otimização dos filtros SVG | 🟡 15 mapas gerados 1× em `afterNextRender`; sem regressão medida |
 
 Tema Material 3 de fallback: `azure-blue` (carregado antes de `styles.scss` em
 `angular.json`); a ponte `--ahig-* → --mat-sys-*` sobrescreve os valores.
@@ -65,7 +68,7 @@ src/app/core/styles/
   _index.scss                    # ordem de carga (fonte única de import)
 
 src/app/core/glass/
-  glass-presets.ts               # tipos + 12 presets + helpers de CSS vars
+  glass-presets.ts               # tipos + 15 presets + helpers de CSS vars
   displacement-map.service.ts    # canvas offscreen → Data URL Base64 + cache
   glass-filter-registry.component.ts # <svg> único com 12 <filter>
   glass-preferences.service.ts   # signals SSR-safe + matchMedia + persistência
@@ -381,7 +384,7 @@ Aplica no host: classes `.ahig-glass` e `.ahig-glass--<preset>`, atributos
 ```
 
 `selector: 'ahig-glass-filter-registry'` — montar **uma única vez** (já está no
-`AppComponent`). Emite `<filter id="ahig-glass-<preset>">` para os 12 presets.
+`AppComponent`). Emite `<filter id="ahig-glass-<preset>">` para os 15 presets.
 
 ### Presets (`glass-presets.ts`)
 
@@ -469,7 +472,7 @@ para aparecer automaticamente aqui.
   normalizada por `objectBoundingBox` (referência de 360 px), então a refração
   acompanha a caixa. A calibração por aspect ratio via `GlassPreset.map` é o
   caminho do Studio.
-- O registry registra apenas os 12 presets estáticos. Presets customizados com
+- O registry registra os 15 presets base. Presets customizados com
   `id` novo precisarão de registro dinâmico.
 - O CSS global do motor ainda é **unlayered** e afeta/é afetado por Tailwind,
   Material e estilos do host. Ver [TAILWIND.md](TAILWIND.md) e

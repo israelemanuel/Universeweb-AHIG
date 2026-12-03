@@ -268,9 +268,9 @@ scripts/                               # check-library-rules + generate-componen
 
 ### Fase 4 — Componentes Core AHIG (Em 4 Ondas)
 10. **Onda 1 (Atômicos):** `ahig-button` (mobile 44×44px / desktop 32–36px), `ahig-toggle`, `ahig-slider`, `ahig-segmented-control`, `ahig-progress`, `ahig-badge`.
-11. **Onda 2 (Navegação/Layout Flex-First):** `ahig-navigation-bar`, `ahig-tab-bar` (`Flip`), `ahig-toolbar`, `ahig-sidebar`, `ahig-list` / `ahig-list-row`, `ahig-dock`.
-12. **Onda 3 (Overlays e Dialogs via `@angular/cdk/overlay`):** `ahig-dialog` (origem no botão gatilho), `ahig-dialog-double` (`Main` + `Aside`), `ahig-popover`, `ahig-menu`, `ahig-context-menu`, `ahig-sheet`, `ahig-action-sheet`, `ahig-alert`.
-13. **Onda 4 (Inputs e HUD):** `ahig-search-field`, `ahig-text-field`, `ahig-stepper`, `ahig-picker`, `ahig-color-well`, `ahig-toast` / `ahig-hud`.
+11. **Onda 2 (Navegação/Layout Flex-First):** `ahig-navigation-bar`, `ahig-tab-bar` (`Flip`), `ahig-toolbar`, `ahig-sidebar`, `ahig-list` / `ahig-list-row`, `ahig-dock`. ✅ navigation-bar/sidebar/shell/nav-bar/toolbar/list; tab-bar pendente.
+12. **Onda 3 (Overlays e Dialogs via `@angular/cdk/overlay`):** `ahig-dialog` (origem no botão gatilho), `ahig-dialog-double` (`Main` + `Aside`), `ahig-popover`, `ahig-menu`, `ahig-context-menu`, `ahig-sheet`, `ahig-action-sheet`, `ahig-alert`. ✅ dialog/double/popover/menu/context-menu/drawer/action-sheet; alert pendente.
+13. **Onda 4 (Inputs e HUD):** `ahig-search-field`, `ahig-text-field`, `ahig-stepper`, `ahig-picker`, `ahig-color-well`, `ahig-toast` / `ahig-hud`. ✅ search-field/text-field/stepper/color-well/toast; picker/hud pendentes.
 
 ### Fase 5 — Auditoria SSR, Cross-Browser e GPU
 14. Validar build e execução SSR (`window`/`document` isolados).

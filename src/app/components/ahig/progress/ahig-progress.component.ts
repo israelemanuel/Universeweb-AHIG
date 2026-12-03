@@ -14,6 +14,7 @@ import { SpotlightBorderDirective } from '../../../core/glass/spotlight-border.d
         [attr.aria-valuemin]="0"
         [attr.aria-valuemax]="100"
         [attr.aria-valuenow]="indeterminate() ? null : clampedValue()"
+        [attr.aria-label]="ariaLabel()"
         ahigGlass="surface-capsule"
         ahigSpotlight
         [ahigSpotlightRadius]="180"
@@ -31,6 +32,7 @@ import { SpotlightBorderDirective } from '../../../core/glass/spotlight-border.d
         [attr.aria-valuemin]="0"
         [attr.aria-valuemax]="100"
         [attr.aria-valuenow]="indeterminate() ? null : clampedValue()"
+        [attr.aria-label]="ariaLabel()"
       >
         <svg viewBox="0 0 36 36" class="ahig-progress-circular__svg" [class.is-indeterminate]="indeterminate()">
           <circle class="ahig-progress-circular__track" cx="18" cy="18" r="14" />
@@ -130,6 +132,7 @@ export class AhigProgressComponent {
   readonly mode = input<'linear' | 'circular'>('linear');
   readonly value = input<number>(0);
   readonly indeterminate = input(false, { transform: booleanAttribute });
+  readonly ariaLabel = input<string>('Progresso');
 
   readonly circumference = 2 * Math.PI * 14;
   protected readonly clampedValue = computed(() => Math.min(100, Math.max(0, this.value())));

@@ -19,12 +19,12 @@ import {
   NEUTRAL_DISPLACEMENT_MAP_DATA_URL,
 } from './displacement-map.service';
 import {
-  GLASS_PRESETS,
   glassFilterId,
   glassObjectBoxScale,
   type GlassPreset,
   type GlassPresetId,
 } from './glass-presets';
+import { GlassPresetOverridesService } from './glass-preset-overrides.service';
 
 @Component({
   selector: 'ahig-glass-filter-registry',
@@ -38,7 +38,7 @@ import {
       height="0"
     >
       <defs>
-        @for (preset of presets; track preset.id) {
+        @for (preset of presets(); track preset.id) {
           <filter
             [attr.id]="filterId(preset)"
             x="0%"
@@ -139,8 +139,10 @@ import {
 export class GlassFilterRegistryComponent {
   private readonly displacementMaps = inject(DisplacementMapService);
 
-  /** Todos os presets — ordem de registro no SVG. */
-  readonly presets: readonly GlassPreset[] = GLASS_PRESETS;
+  private readonly presetOverrides = inject(GlassPresetOverridesService);
+
+  /** Presets efetivos (base + calibrações do Studio). */
+  readonly presets = this.presetOverrides.presets;
 
   /** Data URLs gerados no cliente (vazio no SSR). */
   private readonly maps = signal<Readonly<Partial<Record<GlassPresetId, string>>>>({});
@@ -169,6 +171,6 @@ export class GlassFilterRegistryComponent {
    * `bypassSecurityTrustUrl`, que não é serializável pelo renderer SSR).
    */
   mapHref(preset: GlassPreset): string {
-    return this.maps()[preset.id] ?? NEUTRAL_DISPLACEMENT_MAP_DATA_URL;
+    return preset.map?.dataUrl ?? this.maps()[preset.id] ?? NEUTRAL_DISPLACEMENT_MAP_DATA_URL;
   }
 }

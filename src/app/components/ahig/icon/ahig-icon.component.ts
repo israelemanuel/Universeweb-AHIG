@@ -34,7 +34,16 @@ export type AhigIconName =
   | 'menu'
   | 'check-circle'
   | 'alert-circle'
-  | 'trash';
+  | 'trash'
+  | 'play'
+  | 'pause'
+  | 'volume'
+  | 'volume-x'
+  | 'rotate-ccw'
+  | 'rotate-cw'
+  | 'maximize'
+  | 'minimize'
+  | 'pip';
 
 const ICON_PATHS: Record<AhigIconName, string> = {
   apple:
@@ -74,6 +83,21 @@ const ICON_PATHS: Record<AhigIconName, string> = {
   'arrow-right': 'M4 12h14m0 0-5-5m5 5-5 5',
   shield:
     'M12 2 4 5.5V11c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5.5L12 2Zm-1.1 12.6-3.2-3.2 1.4-1.4 1.8 1.8 4-4 1.4 1.4-5.4 5.4Z',
+  play: 'M8 5v14l11-7L8 5Z',
+  pause: 'M7 5h4v14H7V5Zm6 0h4v14h-4V5Z',
+  volume:
+    'M4 9v6h4l5 4V5L8 9H4Zm12.2 3a4.5 4.5 0 0 0-2.7-4.1v8.2A4.5 4.5 0 0 0 16.2 12Zm-2.7-7.6v2.1a7 7 0 0 1 0 13v2.1a9 9 0 0 0 0-17.2Z',
+  'volume-x':
+    'M4 9v6h4l5 4V5L8 9H4Zm12.6-.4L15.2 12l1.4 1.4 1.4-1.4 1.4 1.4 1.4-1.4-1.4-1.4 1.4-1.4-1.4-1.4-1.4 1.4-1.4-1.4-1.4 1.4Z',
+  'rotate-ccw':
+    'M3.5 11.5A8.5 8.5 0 1 1 5.9 18M3.5 5.5v6h6',
+  'rotate-cw':
+    'M20.5 11.5A8.5 8.5 0 1 0 18.1 18M20.5 5.5v6h-6',
+  maximize:
+    'M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3',
+  minimize:
+    'M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3',
+  pip: 'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Zm9 6h6v4h-6v-4Z',
   inbox:
     'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Zm2 0v8h3.2a1 1 0 0 1 .9.55l.6 1.2a1.5 1.5 0 0 0 2.6 0l.6-1.2a1 1 0 0 1 .9-.55H18V5H6Z',
   'clipboard-list':
@@ -89,7 +113,18 @@ const ICON_PATHS: Record<AhigIconName, string> = {
     'M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2L7 9Z',
 };
 
-const STROKE_ICONS = new Set<AhigIconName>(['sliders', 'layers', 'motion', 'download', 'arrow-right']);
+const STROKE_ICONS = new Set<AhigIconName>([
+  'sliders',
+  'layers',
+  'motion',
+  'download',
+  'arrow-right',
+  'rotate-ccw',
+  'rotate-cw',
+  'maximize',
+  'minimize',
+  'pip',
+]);
 
 @Component({
   selector: 'ahig-icon',

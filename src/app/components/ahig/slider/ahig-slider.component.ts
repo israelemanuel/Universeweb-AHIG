@@ -44,7 +44,6 @@ import { SpotlightBorderDirective } from '../../../core/glass/spotlight-border.d
       <div class="ahig-slider__control">
         <div
           class="ahig-slider__track"
-          [class.ahig-slider--glow-muted]="dragging()"
           ahigGlass="surface-capsule"
           [ahigSpotlight]="!isDisabled() && !dragging()"
           [ahigSpotlightRadius]="160"
@@ -59,7 +58,6 @@ import { SpotlightBorderDirective } from '../../../core/glass/spotlight-border.d
           #thumbEl
           class="ahig-slider__thumb"
           [class.ahig-slider__thumb--dragging]="dragging()"
-          [class.ahig-slider--glow-muted]="dragging()"
           [style.left.%]="ratio() * 100"
           ahigGlass="control-thumb"
           [ahigGlassDisabled]="!dragging()"
@@ -181,10 +179,6 @@ import { SpotlightBorderDirective } from '../../../core/glass/spotlight-border.d
       box-shadow:
         inset 0 1px 1px color-mix(in srgb, var(--ahig-glass-highlight) 85%, transparent),
         var(--ahig-shadow-3);
-    }
-
-    .ahig-slider--glow-muted::after {
-      opacity: 0 !important;
     }
 
     .ahig-slider__input {

@@ -7,10 +7,12 @@ import {
   Component,
   DestroyRef,
   type ElementRef,
+  Injector,
   NgZone,
   OnDestroy,
   OnInit,
   PLATFORM_ID,
+  afterNextRender,
   booleanAttribute,
   inject,
   input,
@@ -58,7 +60,13 @@ import { computeDialogOriginVars } from './dialog-motion.helper';
       cdkDragBoundary=".cdk-overlay-container"
     >
       <!-- MAIN SURFACE -->
-      <section #mainSurface class="ahig-dialog-double__main" ahigGlass="surface-modal" ahigSpotlight>
+      <section
+        #mainSurface
+        class="ahig-dialog-double__main"
+        ahigGlass="surface-modal"
+        ahigSpotlight
+        [attr.inert]="asideOpen() && !dialogMd() ? '' : null"
+      >
         <div
           class="ahig-dialog-double__scrim"
           [class.is-visible]="asideOpen()"
@@ -113,6 +121,9 @@ import { computeDialogOriginVars } from './dialog-motion.helper';
           #asideSurface
           class="ahig-dialog-double__aside"
           [class.ahig-dialog-double__aside--overlay]="!dialogMd()"
+          [attr.role]="!dialogMd() ? 'dialog' : null"
+          [attr.aria-modal]="!dialogMd() ? 'true' : null"
+          tabindex="-1"
           ahigGlass="surface-modal"
           ahigSpotlight
           [attr.aria-label]="asideTitle() || 'Painel auxiliar'"
@@ -363,6 +374,7 @@ import { computeDialogOriginVars } from './dialog-motion.helper';
   `,
 })
 export class AhigDialogDoubleComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly injector = inject(Injector);
   private readonly dialogRef = inject(AhigDialogRef, { optional: true });
   private readonly gsapPresets = inject(GsapPresetsService);
   private readonly ngZone = inject(NgZone);
@@ -393,6 +405,8 @@ export class AhigDialogDoubleComponent implements OnInit, AfterViewInit, OnDestr
   private firstResize = true;
   private motionAnim?: AhigAnimation;
   private asideAnim?: AhigAnimation;
+  private asidePreviousFocus: HTMLElement | null = null;
+  private resizeHandler?: () => void;
 
   constructor() {
     this.dialogRef?.registerCloseHandler((result) => this.animateOutAndFinish(result));
@@ -423,19 +437,28 @@ export class AhigDialogDoubleComponent implements OnInit, AfterViewInit, OnDestr
         if (!this.firstResize && measured <= 0) return;
 
         const vw = this.document.defaultView?.innerWidth ?? 0;
-        const width = this.firstResize ? (measured > 0 ? measured : vw) : measured;
+        const width = measured > 0 ? Math.min(measured, vw) : vw;
         this.firstResize = false;
 
-        this.ngZone.run(() => this.updateBreakpoints(width));
+        this.ngZone.run(() => this.updateBreakpoints(vw));
       });
       this.resizeObserver.observe(el);
     }
+
+    const view = this.document.defaultView;
+    this.resizeHandler = () => {
+      this.ngZone.run(() => this.updateBreakpoints(view?.innerWidth ?? 0));
+    };
+    view?.addEventListener('resize', this.resizeHandler, { passive: true });
 
     this.animateInFromTrigger(el, this.dialogRef?.triggerRect ?? null);
   }
 
   ngOnDestroy(): void {
     this.resizeObserver?.disconnect();
+    if (this.resizeHandler) {
+      this.document.defaultView?.removeEventListener('resize', this.resizeHandler);
+    }
   }
 
   openAside(): void {
@@ -444,12 +467,16 @@ export class AhigDialogDoubleComponent implements OnInit, AfterViewInit, OnDestr
     const mainEl = this.mainSurfaceRef().nativeElement;
     const flipState = this.dialogMd() ? this.gsapPresets.captureFlip([mainEl]) : null;
 
+    this.asidePreviousFocus = this.document.activeElement as HTMLElement | null;
     this.asideOpen.set(true);
 
     if (!this.isBrowser) return;
 
-    queueMicrotask(() => {
+    afterNextRender(() => {
       const asideEl = this.asideSurfaceRef()?.nativeElement;
+      if (!this.dialogMd()) {
+        (asideEl?.querySelector('button') as HTMLButtonElement | null)?.focus({ preventScroll: true });
+      }
       if (flipState) {
         this.asideAnim?.kill();
         this.asideAnim = this.gsapPresets.flipFrom(
@@ -466,27 +493,35 @@ export class AhigDialogDoubleComponent implements OnInit, AfterViewInit, OnDestr
           { spring: 'snappy', duration: 0.36 },
         );
       }
-    });
+    }, { injector: this.injector });
   }
 
   closeAside(): void {
     if (!this.asideOpen()) return;
 
+    const previousFocus = this.asidePreviousFocus;
     const mainEl = this.mainSurfaceRef().nativeElement;
     const flipState = this.dialogMd() ? this.gsapPresets.captureFlip([mainEl]) : null;
 
     this.asideOpen.set(false);
 
     if (flipState) {
-      queueMicrotask(() => {
+      afterNextRender(() => {
         this.asideAnim?.kill();
         this.asideAnim = this.gsapPresets.flipFrom(
           flipState,
           { targets: mainEl },
           { spring: 'gentle', duration: 0.3 },
         );
+      }, { injector: this.injector });
+    }
+
+    if (!this.dialogMd()) {
+      afterNextRender(() => previousFocus?.focus({ preventScroll: true }), {
+        injector: this.injector,
       });
     }
+    this.asidePreviousFocus = null;
   }
 
   close(): void {

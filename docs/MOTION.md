@@ -54,6 +54,18 @@ As animações são a camada mais portável do projeto, mas não são “copiar 
 
 ---
 
+## 3.1 Grau de movimento (0–2)
+
+O serviço de preferências expõe `motionLevel: 0 | 1 | 2` e `motionAllowed(scope)`:
+
+- `0` — nenhum movimento/física; o serviço marca `reduceMotion` e o CSS reduz transições/animações a 1 ms.
+- `1` — mínimo: controles, overlays, player, textos, abas e drawers. Escopos `card` e `other` ficam estáticos.
+- `2` — máximo: tudo, inclusive cards.
+
+`[ahigElasticScope]` define o escopo do elastic (`control` por padrão; cards usam `card`). `[ahigReveal]`/`[ahigTextAnimate]` usam o escopo `text`; o stagger de cards do showcase só roda quando `motionAllowed('card')` é verdadeiro.
+
+O seletor público é `ahig-motion-level`: dropdown em CDK Overlay + slider com as três paradas. A escolha é persistida em `ahig.preferences.v1` e aplicada via `data-motion-level` no `<html>`.
+
 ## 4. Acoplamentos a resolver antes de empacotar
 
 1. **`GlassPreferencesService`**
@@ -123,7 +135,8 @@ As animações são a camada mais portável do projeto, mas não são “copiar 
 ## 6. Critérios de aceite da camada de motion
 
 - [ ] Nenhum `window`/`document` fora de `DOCUMENT`/`isPlatformBrowser`/`afterNextRender`.
-- [ ] `reduceMotion` respeitado em todos os helpers; CSS media + atributo coerentes.
+- [ ] `reduceMotion` e `motionLevel` respeitados em todos os helpers; CSS media + atributo coerentes.
+- [ ] `data-motion-level` aplicado no `<html>` e o CSS de 0 ms/1 ms validado.
 - [ ] `will-change` limpo em complete, kill e interrupt.
 - [ ] Contextos revertidos no destroy.
 - [ ] Nenhuma animação de layout/filter.

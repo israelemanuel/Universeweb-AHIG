@@ -107,6 +107,8 @@ Objetivo: estruturar telas completas em AHIG e habilitar transições espaciais 
 
 ### Passo 4 — Overlays, menus, confirmações e feedback
 
+> **Status:** concluído — `ahig-menu`/item/trigger, `ahig-split-button`, `ahig-confirm-dialog` + service, `ahig-toast` + service e `ahig-chip`/`ahig-chip-group` entregues, com demo no Bento Grid e testes.
+
 Objetivo: completar os fluxos de interação contextuais e notificações globais.
 
 | Ordem | Origem (`uw-*`) | Destino AHIG | Categoria | Preset de vidro | Notas de adaptação AHIG |
@@ -120,6 +122,8 @@ Objetivo: completar os fluxos de interação contextuais e notificações globai
 ---
 
 ### Passo 5 — Mídia, micro-interações e diretivas utilitárias
+
+> **Status:** concluído — `ahig-carousel`/slide, `ahig-lightbox`, `ahig-media-box`, `ahig-counter`, `[ahigScrollHide]`, `[ahigReveal]` e `[ahigTextAnimate]` entregues com demo em Mídia e testes.
 
 Objetivo: portar componentes ricos e diretivas auxiliares garantindo segurança de SSR e acessibilidade WCAG.
 

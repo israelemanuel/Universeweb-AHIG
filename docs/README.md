@@ -46,7 +46,7 @@ O script é intencionalmente sem dependências externas. Avisos atuais conhecido
 
 - **Aplicação/playground**: Angular 22.3, standalone, SSR + prerender, SCSS.
 - **Núcleo de vidro**: tokens, presets, filtros SVG únicos, displacement maps, spotlight, elasticidade, preferências e View Transitions `push/pop/lens`.
-- **Componentes implementados**: `ahig-button`, `ahig-badge`, `ahig-icon`, `ahig-progress`, `ahig-toggle`, `ahig-slider`, `ahig-segmented-control`, `ahig-text-field`, `ahig-dialog`, `ahig-dialog-double`, `ahig-card`, `ahig-empty-state` (+ `AhigDialogService`).
+- **Componentes implementados**: `ahig-button`, `ahig-badge`, `ahig-icon`, `ahig-progress`, `ahig-toggle`, `ahig-slider`, `ahig-segmented-control`, `ahig-text-field`, `ahig-dialog`, `ahig-dialog-double`, `ahig-card`, `ahig-empty-state`, `ahig-menu`, `ahig-split-button`, `ahig-confirm-dialog`, `ahig-toast`, `ahig-chip`/`ahig-chip-group`, `ahig-carousel`/slide, `ahig-lightbox`, `ahig-media-box`, `ahig-counter`, `[ahigScrollHide]`/`[ahigReveal]`/`[ahigTextAnimate]`, `ahig-toolbar`, `ahig-list`/`ahig-list-row`, `ahig-popover`, `ahig-context-menu`, `ahig-action-sheet`, `ahig-search-field`, `ahig-stepper`, `ahig-color-well`, `ahig-motion-level`, `ahig-glass-level` (+ services).
 - **Ainda não empacotado como npm**: a extração para `ng-packagr` está especificada em [LIBRARY.md](LIBRARY.md#8-empacotamento) e será feita em etapa própria; até lá, a fonte da biblioteca vive no app demo.
 - **Dívida conhecida de conformidade**: taxonomia de acessibilidade, contraste, breakpoints dos dialogs, isolamento de CSS global e `:host` vs Tailwind. Está catalogada em [COMPONENTS.md](COMPONENTS.md#7-dívida-conhecida) e deve ser tratada antes de publicar 1.0.
 

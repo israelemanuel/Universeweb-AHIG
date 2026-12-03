@@ -1,0 +1,219 @@
+// =============================================================================
+// Media player HUD — estilos globais do player de `ahig-media-box`.
+// Extraídos do stylesheet do componente para manter o budget de 4 kB por
+// componente; os seletores são prefixados por `.mb-` e escopados por uso.
+// =============================================================================
+
+.mb-img {
+      transition: transform var(--ahig-duration-slow) var(--ahig-ease-out);
+      transform: scale3d(1, 1, 1);
+    }
+
+    .mb-img--zoom {
+      cursor: zoom-in;
+    }
+
+    .mb-stage:hover .mb-img--zoom {
+      transform: scale3d(1.03, 1.03, 1);
+    }
+
+    .mb-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--ahig-scrim) 36%, transparent) 0%,
+        transparent 28%,
+        transparent 64%,
+        color-mix(in srgb, var(--ahig-scrim) 48%, transparent) 100%
+      );
+    }
+
+    .mb-scrim, .mb-top, .mb-center, .mb-dock {
+      transition:
+        opacity var(--ahig-duration-base) var(--ahig-ease-ios),
+        transform var(--ahig-duration-base) var(--ahig-ease-ios);
+    }
+
+    .mb-top, .mb-center, .mb-dock {
+      z-index: 2;
+    }
+
+    .mb-hud-off .mb-scrim,
+    .mb-hud-off .mb-top,
+    .mb-hud-off .mb-center,
+    .mb-hud-off .mb-dock {
+      opacity: 0;
+    }
+
+    .mb-hud-off .mb-center {
+      transform: translate(-50%, -50%) scale3d(0.92, 0.92, 1);
+      pointer-events: none;
+    }
+
+    .mb-hud-off .mb-top {
+      transform: translate3d(0, -6px, 0);
+      pointer-events: none;
+    }
+
+    .mb-hud-off .mb-dock {
+      transform: translate3d(0, 8px, 0);
+      pointer-events: none;
+    }
+
+    .mb-stage:focus-within .mb-scrim,
+    .mb-stage:focus-within .mb-top,
+    .mb-stage:focus-within .mb-center,
+    .mb-stage:focus-within .mb-dock {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mb-stage:focus-within .mb-center {
+      transform: translate(-50%, -50%) scale3d(1, 1, 1);
+    }
+
+    .mb-stage:focus-within .mb-top,
+    .mb-stage:focus-within .mb-dock {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .mb-top {
+      position: absolute;
+      inset-block-start: var(--ahig-space-3);
+      inset-inline: var(--ahig-space-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ahig-space-2);
+      pointer-events: none;
+    }
+
+    .mb-group {
+      display: flex;
+      align-items: center;
+      gap: var(--ahig-space-2);
+      pointer-events: auto;
+    }
+
+    .mb-center {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      transform: translate(-50%, -50%) scale3d(1, 1, 1);
+      display: flex;
+      align-items: center;
+      gap: var(--ahig-space-5);
+    }
+
+    .mb-btn, .mb-pill, .mb-dock {
+      color: var(--ahig-label-on-accent);
+      border-color: color-mix(in srgb, var(--ahig-glass-highlight) 58%, transparent);
+      box-shadow:
+        inset 0 1.5px 1px color-mix(in srgb, var(--ahig-glass-highlight) 72%, transparent),
+        inset 0 -1.5px 2px color-mix(in srgb, var(--ahig-scrim) 24%, transparent),
+        0 14px 32px -8px color-mix(in srgb, var(--ahig-scrim) 68%, transparent);
+    }
+
+    .mb-btn[data-glass-mode='fallback'],
+    .mb-pill[data-glass-mode='fallback'] {
+      --ahig-glass-blur: 18px;
+      --ahig-glass-tint-opacity: 0.28;
+      background-image: radial-gradient(
+        circle at 32% 24%,
+        color-mix(in srgb, var(--ahig-glass-highlight) 32%, transparent),
+        transparent 62%
+      );
+    }
+
+    .mb-btn, .mb-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mb-btn {
+      padding: 0;
+      aspect-ratio: 1;
+      border-radius: var(--ahig-radius-circle);
+    }
+
+    .mb-btn--hero { width: 76px; }
+    .mb-btn--skip { width: 54px; }
+    .mb-btn--md { width: 46px; }
+
+    .mb-pill {
+      min-height: 36px;
+      padding-inline: var(--ahig-space-3);
+      border-radius: var(--ahig-radius-pill);
+      font-size: var(--ahig-font-size-caption1);
+      font-weight: var(--ahig-font-weight-semibold);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .mb-badge { cursor: default; }
+    .mb-rate { min-width: var(--ahig-touch-target); }
+
+    .mb-btn:hover, .mb-rate:hover {
+      border-color: color-mix(in srgb, var(--ahig-glass-highlight) 82%, transparent);
+    }
+
+    .mb-btn:focus-visible, .mb-rate:focus-visible {
+      outline: 2px solid var(--ahig-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .mb-glyph, .mb-skip {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--ahig-scrim) 55%, transparent));
+    }
+
+    .mb-glyph--play { padding-inline-start: 1px; }
+
+    .mb-skip-n {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-block-start: 2px;
+      font-size: 9.5px;
+      font-weight: var(--ahig-font-weight-bold);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .mb-dock {
+      position: absolute;
+      inset-inline: var(--ahig-space-3);
+      inset-block-end: var(--ahig-space-3);
+      display: flex;
+      align-items: center;
+      gap: var(--ahig-space-3);
+      min-height: 48px;
+      padding-inline: var(--ahig-space-4);
+      border-radius: var(--ahig-radius-pill);
+    }
+
+    .mb-time {
+      position: relative;
+      z-index: 2;
+      flex: 0 0 auto;
+      min-width: 4ch;
+      font-size: var(--ahig-font-size-caption1);
+      font-weight: var(--ahig-font-weight-semibold);
+      font-variant-numeric: tabular-nums;
+      color: color-mix(in srgb, var(--ahig-label-on-accent) 92%, transparent);
+      text-shadow: 0 1px 3px color-mix(in srgb, var(--ahig-scrim) 55%, transparent);
+    }
+
+    .mb-time--end { text-align: end; }

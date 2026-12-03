@@ -94,6 +94,18 @@ Esses workarounds existem **até** a regra de `:host` ser removida/ajustada. Com
 
 ---
 
+## 4.1 Status da auditoria Fase 5
+
+A camada `@layer` **não foi aplicada nesta entrega**. Motivo: os estilos de componente do Angular são encapsulados e emitidos fora das folhas globais; mover o CSS global do AHIG para `@layer` sem o empacotamento `ng-packagr` muda a especificidade de todos os componentes e do app consumidor. A decisão permanece registrada como dívida de empacotamento (item 1 da seção 5), não como correção silenciosa.
+
+Enquanto isso, o contrato é:
+
+- o consumidor **não** usa utilitários para sobrescrever `[ahigGlass]`, `:host` ou display de componente;
+- customizações passam por inputs, CSS vars `--ahig-*` e `:where(...)` quando documentado;
+- `hidden`/`flex`/`grid` no host continuam sem garantia até o pacote em camadas.
+
+A demo foi validada sem Tailwind injetado; a matriz da seção 6 fica pendente para a extração do pacote.
+
 ## 5. O que será mudado no pacote
 
 1. CSS global em `@layer ahig` (tokens, glass, spotlight).
