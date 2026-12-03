@@ -1,0 +1,189 @@
+@use 'sass:map';
+
+// =============================================================================
+// Superfícies Liquid Glass — regras base aplicadas por `[ahigGlass]`
+// -----------------------------------------------------------------------------
+// A diretiva `LiquidGlassDirective` apenas escreve CSS custom properties no
+// host (preset → variáveis). TODA a declaração visual fica aqui, para que:
+//   1. o SSR entregue o material já estilizado (sem layout shift);
+//   2. o fallback `@supports` funcione sem JavaScript;
+//   3. componentes possam sobrescrever propriedades pontuais.
+//
+// Cascata: regras globais (aqui) < estilos do componente. Componentes `ahig-*`
+// devem preferir customizar as variáveis `--ahig-glass-*` a reescrever o
+// `backdrop-filter`.
+// =============================================================================
+
+[ahigGlass],
+.ahig-glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--ahig-glass-radius, var(--ahig-radius-card));
+  color: var(--ahig-label-primary);
+  border: var(--ahig-glass-rim-width, 1.25px) solid
+    color-mix(in srgb, var(--ahig-glass-rim-color) 32%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ahig-glass-highlight) 38%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--ahig-glass-edge-shadow) 35%, transparent),
+    var(--ahig-glass-shadow);
+  background-clip: padding-box;
+
+  // Fallback sólido (usado por motores sem suporte e por reduce-transparency)
+  background-color: var(--ahig-glass-tint);
+  background-color: color-mix(
+    in srgb,
+    var(--ahig-glass-tint-color) calc(var(--ahig-glass-tint-opacity, 0.36) * 100%),
+    transparent
+  );
+
+  // Fallback universal: blur + saturação sem SVG (Safari/Firefox)
+  -webkit-backdrop-filter: blur(var(--ahig-glass-blur, 18px)) saturate(var(--ahig-glass-saturate, 190%));
+  backdrop-filter: blur(var(--ahig-glass-blur, 18px)) saturate(var(--ahig-glass-saturate, 190%));
+
+  transition:
+    background-color var(--ahig-duration-fast) var(--ahig-ease-out),
+    border-color var(--ahig-duration-fast) var(--ahig-ease-out);
+}
+
+// Fresnel + reflexo especular diagonal em TODAS as superfícies Liquid Glass
+// (::after é reservado para o spotlight interativo do mouse)
+[ahigGlass]::before,
+.ahig-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(
+      var(--ahig-glass-rim-angle, 135deg),
+      color-mix(in srgb, var(--ahig-glass-highlight) 12%, transparent) 0%,
+      color-mix(in srgb, var(--ahig-glass-highlight) 3%, transparent) 26%,
+      transparent 52%,
+      color-mix(in srgb, var(--ahig-glass-highlight) 8%, transparent) 100%
+    );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ahig-glass-highlight) 12%, transparent);
+}
+
+[ahigGlass][data-glass-disabled='true']::before,
+.ahig-glass[data-glass-disabled='true']::before {
+  display: none;
+}
+
+// -----------------------------------------------------------------------------
+// Desligado via `[ahigGlassDisabled]` (a diretiva mantém o atributo no host)
+// -----------------------------------------------------------------------------
+[ahigGlass][data-glass-disabled='true'],
+.ahig-glass[data-glass-disabled='true'] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+// -----------------------------------------------------------------------------
+// Caminho completo (Chromium): blur/saturação ANTES da refração SVG para manter
+// a borda curva nítida com dispersão prismática (como no CodePen MYwrMNy)
+// -----------------------------------------------------------------------------
+@supports (backdrop-filter: url('#ahig-glass-probe')) {
+  [ahigGlass][data-glass-mode='full'],
+  .ahig-glass[data-glass-mode='full'] {
+    -webkit-backdrop-filter: blur(var(--ahig-glass-blur, 6px))
+      saturate(var(--ahig-glass-saturate, 190%)) var(--ahig-glass-filter);
+    backdrop-filter: blur(var(--ahig-glass-blur, 6px))
+      saturate(var(--ahig-glass-saturate, 190%)) var(--ahig-glass-filter);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Fallback explícito (detectado em runtime e escrito pela diretiva)
+// -----------------------------------------------------------------------------
+[ahigGlass][data-glass-mode='fallback'],
+.ahig-glass[data-glass-mode='fallback'] {
+  -webkit-backdrop-filter: blur(var(--ahig-glass-blur, 20px)) saturate(var(--ahig-glass-saturate, 180%));
+  backdrop-filter: blur(var(--ahig-glass-blur, 20px)) saturate(var(--ahig-glass-saturate, 180%));
+
+  // O vidro sem refração ganha um reforço de cor para manter a leitura
+  background-color: color-mix(
+    in srgb,
+    var(--ahig-glass-tint-color) calc(var(--ahig-glass-tint-opacity, 0.5) * 100% + 6%),
+    transparent
+  );
+}
+
+// -----------------------------------------------------------------------------
+// Classes de preset — uso opcional sem a diretiva (CSS puro)
+// Mantidas em sincronia com `glass-presets.ts` (radius + alvo mínimo).
+// -----------------------------------------------------------------------------
+$ahig-preset-css: (
+  'button-pill': (
+    radius: var(--ahig-radius-pill),
+    min-size: 44px,
+  ),
+  'button-icon': (
+    radius: var(--ahig-radius-circle),
+    min-size: 44px,
+  ),
+  'control-thumb': (
+    radius: var(--ahig-radius-circle),
+    min-size: 28px,
+  ),
+  'surface-capsule': (
+    radius: var(--ahig-radius-pill),
+    min-size: 36px,
+  ),
+  'surface-tab-bar': (
+    radius: var(--ahig-radius-xl),
+    min-size: 48px,
+  ),
+  'surface-bar': (
+    radius: var(--ahig-radius-none),
+    min-size: 44px,
+  ),
+  'surface-sidebar': (
+    radius: var(--ahig-radius-lg),
+    min-size: 200px,
+  ),
+  'surface-card': (
+    radius: var(--ahig-radius-card),
+    min-size: 80px,
+  ),
+  'surface-input': (
+    radius: var(--ahig-radius-input),
+    min-size: 36px,
+  ),
+  'surface-sheet': (
+    radius: var(--ahig-radius-sheet),
+    min-size: 200px,
+  ),
+  'surface-popover': (
+    radius: var(--ahig-radius-popover),
+    min-size: 120px,
+  ),
+  'surface-modal': (
+    radius: var(--ahig-radius-modal),
+    min-size: 280px,
+  ),
+);
+
+@each $preset, $config in $ahig-preset-css {
+  .ahig-glass--#{$preset} {
+    --ahig-glass-radius: #{map.get($config, radius)};
+    --ahig-glass-min-size: #{map.get($config, min-size)};
+  }
+
+  .ahig-glass--#{$preset}:not([data-glass-mode='full']) {
+    // Presets sem refração mantêm a borda especular visível
+    border-color: color-mix(in srgb, var(--ahig-glass-rim-color) 38%, transparent);
+  }
+}
+
+// =============================================================================
+// Para a próxima IA:
+//  - Aplique o material com `<div ahigGlass="surface-card">`.
+//  - Varie a superfície com `ahigGlass="button-pill"`, etc.
+//  - O anel Fresnel/rim light e o spotlight são responsabilidade de
+//    `[ahigSpotlight]` + estilos do componente.
+// =============================================================================

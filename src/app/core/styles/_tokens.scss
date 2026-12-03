@@ -1,0 +1,332 @@
+// =============================================================================
+// AHIG Design Tokens — fonte única de verdade (Light / Dark)
+// -----------------------------------------------------------------------------
+// Estes tokens seguem a semântica Apple Human Interface Guidelines (AHIG) e são
+// a ÚNICA fonte de verdade de cor, espaçamento, raio, tipografia e movimento.
+// Nenhum componente deve declarar cores literais: consuma sempre `--ahig-*`.
+//
+// Convenções:
+//  - `--ahig-glass-*`  → material Liquid Glass (translucidez, rim, brilho).
+//  - `--ahig-*-solid`  → fallback opaco para `reduce-transparency` (WCAG AA/AAA).
+//  - Espaçamento base  → grade rígida de 4px (`--ahig-space-*`).
+//  - `padding`/`margin`/`gap` semânticos por contexto (`--ahig-pad-*`,
+//    `--ahig-margin-*`, `--ahig-gap-*`).
+//  - Layout é Flex-First (ver comentário no final do arquivo).
+// =============================================================================
+
+:root {
+  color-scheme: light dark;
+
+  // ---------------------------------------------------------------------------
+  // Superfícies e fundos
+  // ---------------------------------------------------------------------------
+  --ahig-background-primary: #f2f2f7;
+  --ahig-background-secondary: #ffffff;
+  --ahig-background-tertiary: #f2f2f7;
+  --ahig-surface-elevated: rgba(255, 255, 255, 0.72);
+  --ahig-surface-overlay: rgba(255, 255, 255, 0.86);
+  --ahig-surface-sunken: rgba(120, 120, 128, 0.12);
+  --ahig-surface-solid: #ffffff;
+  --ahig-surface-elevated-solid: #ffffff;
+  --ahig-surface-sunken-solid: #e9e9ee;
+  --ahig-surface-overlay-solid: #ffffff;
+  --ahig-scrim: rgba(0, 0, 0, 0.32);
+  --ahig-border-solid: #c6c6c8;
+
+  // ---------------------------------------------------------------------------
+  // Texto e semântica
+  // ---------------------------------------------------------------------------
+  --ahig-label-primary: #000000;
+  --ahig-label-secondary: rgba(60, 60, 67, 0.6);
+  --ahig-label-tertiary: rgba(60, 60, 67, 0.3);
+  --ahig-label-quaternary: rgba(60, 60, 67, 0.18);
+  --ahig-label-on-accent: #ffffff;
+  --ahig-label-on-destructive: #ffffff;
+
+  --ahig-accent: #007aff;
+  --ahig-accent-hover: #0a6fe0;
+  --ahig-accent-soft: rgba(0, 122, 255, 0.14);
+  --ahig-destructive: #ff3b30;
+  --ahig-destructive-soft: rgba(255, 59, 48, 0.14);
+  --ahig-success: #34c759;
+  --ahig-warning: #ff9f0a;
+  --ahig-info: var(--ahig-accent);
+  --ahig-link: var(--ahig-accent);
+
+  --ahig-separator: rgba(60, 60, 67, 0.29);
+  --ahig-separator-opaque: #c6c6c8;
+  --ahig-fill-primary: rgba(120, 120, 128, 0.2);
+  --ahig-fill-secondary: rgba(120, 120, 128, 0.16);
+  --ahig-fill-tertiary: rgba(120, 120, 128, 0.12);
+  --ahig-fill-quaternary: rgba(120, 120, 128, 0.08);
+
+  --ahig-focus-ring: color-mix(in srgb, var(--ahig-accent) 75%, transparent);
+  --ahig-opacity-disabled: 0.4;
+
+  // State layers (hover/focus/pressed) — consumidos pelos fallbacks M3
+  --ahig-state-hover-opacity: 0.08;
+  --ahig-state-focus-opacity: 0.12;
+  --ahig-state-pressed-opacity: 0.12;
+  --ahig-state-dragged-opacity: 0.16;
+
+  // ---------------------------------------------------------------------------
+  // Liquid Glass — material base
+  // ---------------------------------------------------------------------------
+  --ahig-glass-tint: rgba(255, 255, 255, 0.48);
+  --ahig-glass-tint-color: #ffffff;
+  --ahig-glass-tint-opacity: 0.44;
+  --ahig-glass-rim: rgba(255, 255, 255, 0.95);
+  --ahig-glass-rim-color: #ffffff;
+  --ahig-glass-rim-width: 1.25px;
+  --ahig-glass-rim-angle: 135deg;
+  --ahig-glass-highlight: rgba(255, 255, 255, 0.96);
+  --ahig-glass-edge-shadow: rgba(0, 0, 0, 0.14);
+  --ahig-glass-shadow-color: rgba(0, 0, 0, 0.16);
+  --ahig-glass-shadow: 0 14px 36px -8px var(--ahig-glass-shadow-color),
+    0 2px 10px -2px var(--ahig-glass-shadow-color);
+  --ahig-glass-blur: 18px;
+  --ahig-glass-saturate: 190%;
+  --ahig-glass-refraction-scale: 16;
+  --ahig-glass-chromatic: 0.35;
+  --ahig-glass-noise: 0.015;
+  --ahig-glass-solid-background: var(--ahig-surface-elevated-solid);
+
+  // Sombra de elevação (Material bridge e componentes não-vidro)
+  --ahig-shadow-color: rgba(0, 0, 0, 0.28);
+  --ahig-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+  --ahig-shadow-2: 0 4px 12px -2px rgba(0, 0, 0, 0.12), 0 2px 4px -1px rgba(0, 0, 0, 0.08);
+  --ahig-shadow-3: 0 12px 28px -6px rgba(0, 0, 0, 0.18), 0 4px 10px -2px rgba(0, 0, 0, 0.1);
+  --ahig-shadow-4: 0 24px 48px -12px rgba(0, 0, 0, 0.24), 0 8px 16px -4px rgba(0, 0, 0, 0.12);
+
+  // ---------------------------------------------------------------------------
+  // Espaçamento — grade 4px
+  // ---------------------------------------------------------------------------
+  --ahig-space-0: 0px;
+  --ahig-space-1: 4px;
+  --ahig-space-2: 8px;
+  --ahig-space-3: 12px;
+  --ahig-space-4: 16px;
+  --ahig-space-5: 20px;
+  --ahig-space-6: 24px;
+  --ahig-space-8: 32px;
+  --ahig-space-10: 40px;
+  --ahig-space-12: 48px;
+  --ahig-space-16: 64px;
+
+  // Padding interno por contexto
+  --ahig-pad-compact: var(--ahig-space-2);
+  --ahig-pad-control: var(--ahig-space-3);
+  --ahig-pad-card: var(--ahig-space-4);
+  --ahig-pad-sheet: var(--ahig-space-6);
+
+  // Margin de seção / tela
+  --ahig-margin-section: var(--ahig-space-6);
+  --ahig-margin-screen: clamp(var(--ahig-space-4), 4vw, var(--ahig-space-6));
+
+  // Gap de agrupamento
+  --ahig-gap-tight: 6px;
+  --ahig-gap-group: var(--ahig-space-3);
+  --ahig-gap-section: var(--ahig-space-5);
+
+  // Alvos de toque / densidade
+  --ahig-touch-target: 44px;
+  --ahig-control-min-size: 32px;
+  --ahig-control-height-compact: 32px;
+  --ahig-control-height-regular: 36px;
+
+  // Safe areas (iOS / macOS)
+  --ahig-safe-top: env(safe-area-inset-top, 0px);
+  --ahig-safe-right: env(safe-area-inset-right, 0px);
+  --ahig-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ahig-safe-left: env(safe-area-inset-left, 0px);
+
+  // ---------------------------------------------------------------------------
+  // Border radius
+  // ---------------------------------------------------------------------------
+  --ahig-radius-none: 0px;
+  --ahig-radius-xs: 6px;
+  --ahig-radius-sm: 10px;
+  --ahig-radius-md: 14px;
+  --ahig-radius-lg: 20px;
+  --ahig-radius-xl: 28px;
+  --ahig-radius-2xl: 36px;
+  --ahig-radius-pill: 999px;
+  --ahig-radius-circle: 50%;
+
+  // Radius semântico por superfície (espelha os presets de vidro)
+  --ahig-radius-control: var(--ahig-radius-md);
+  --ahig-radius-input: var(--ahig-radius-sm);
+  --ahig-radius-card: var(--ahig-radius-lg);
+  --ahig-radius-popover: var(--ahig-radius-md);
+  --ahig-radius-sheet: var(--ahig-radius-xl);
+  --ahig-radius-modal: var(--ahig-radius-xl);
+  --ahig-radius-capsule: var(--ahig-radius-pill);
+
+  // ---------------------------------------------------------------------------
+  // Tipografia (escala AHIG)
+  // ---------------------------------------------------------------------------
+  --ahig-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ahig-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  --ahig-font-size-display: 34px;
+  --ahig-font-size-title1: 28px;
+  --ahig-font-size-title2: 22px;
+  --ahig-font-size-title3: 20px;
+  --ahig-font-size-headline: 17px;
+  --ahig-font-size-body: 17px;
+  --ahig-font-size-callout: 16px;
+  --ahig-font-size-subhead: 15px;
+  --ahig-font-size-footnote: 13px;
+  --ahig-font-size-caption1: 12px;
+  --ahig-font-size-caption2: 11px;
+
+  --ahig-line-height-display: 40px;
+  --ahig-line-height-title1: 34px;
+  --ahig-line-height-title2: 28px;
+  --ahig-line-height-title3: 25px;
+  --ahig-line-height-headline: 22px;
+  --ahig-line-height-body: 22px;
+  --ahig-line-height-callout: 21px;
+  --ahig-line-height-subhead: 20px;
+  --ahig-line-height-footnote: 18px;
+  --ahig-line-height-caption1: 16px;
+  --ahig-line-height-caption2: 13px;
+
+  --ahig-font-weight-regular: 400;
+  --ahig-font-weight-medium: 500;
+  --ahig-font-weight-semibold: 600;
+  --ahig-font-weight-bold: 700;
+
+  --ahig-tracking-tight: -0.02em;
+  --ahig-tracking-normal: 0em;
+  --ahig-tracking-wide: 0.01em;
+
+  // ---------------------------------------------------------------------------
+  // Movimento (duração / easings)
+  // ---------------------------------------------------------------------------
+  --ahig-duration-instant: 90ms;
+  --ahig-duration-fast: 160ms;
+  --ahig-duration-base: 240ms;
+  --ahig-duration-slow: 340ms;
+  --ahig-duration-slower: 500ms;
+
+  --ahig-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ahig-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ahig-ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ahig-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ahig-ease-linear: linear;
+
+  --ahig-motion-enabled: 1;
+
+  // ---------------------------------------------------------------------------
+  // Camadas (z-index)
+  // ---------------------------------------------------------------------------
+  --ahig-z-base: 0;
+  --ahig-z-sticky: 10;
+  --ahig-z-dropdown: 1000;
+  --ahig-z-overlay: 1200;
+  --ahig-z-modal: 1300;
+  --ahig-z-toast: 1400;
+  --ahig-z-tooltip: 1500;
+}
+
+// =============================================================================
+// Dark Mode — automático (prefers-color-scheme) + override manual (data-theme)
+// =============================================================================
+@mixin ahig-dark-palette {
+  color-scheme: dark;
+
+  --ahig-background-primary: #000000;
+  --ahig-background-secondary: #1c1c1e;
+  --ahig-background-tertiary: #2c2c2e;
+  --ahig-surface-elevated: rgba(28, 28, 30, 0.72);
+  --ahig-surface-overlay: rgba(28, 28, 30, 0.9);
+  --ahig-surface-sunken: rgba(120, 120, 128, 0.24);
+  --ahig-surface-solid: #1c1c1e;
+  --ahig-surface-elevated-solid: #2c2c2e;
+  --ahig-surface-sunken-solid: #141416;
+  --ahig-surface-overlay-solid: #2c2c2e;
+  --ahig-scrim: rgba(0, 0, 0, 0.56);
+  --ahig-border-solid: #3a3a3c;
+
+  --ahig-label-primary: #ffffff;
+  --ahig-label-secondary: rgba(235, 235, 245, 0.6);
+  --ahig-label-tertiary: rgba(235, 235, 245, 0.3);
+  --ahig-label-quaternary: rgba(235, 235, 245, 0.18);
+  --ahig-label-on-accent: #ffffff;
+  --ahig-label-on-destructive: #ffffff;
+
+  --ahig-accent: #0a84ff;
+  --ahig-accent-hover: #409cff;
+  --ahig-accent-soft: rgba(10, 132, 255, 0.22);
+  --ahig-destructive: #ff453a;
+  --ahig-destructive-soft: rgba(255, 69, 58, 0.22);
+  --ahig-success: #30d158;
+  --ahig-warning: #ffd60a;
+
+  --ahig-separator: rgba(84, 84, 88, 0.6);
+  --ahig-separator-opaque: #38383a;
+  --ahig-fill-primary: rgba(120, 120, 128, 0.36);
+  --ahig-fill-secondary: rgba(120, 120, 128, 0.32);
+  --ahig-fill-tertiary: rgba(120, 120, 128, 0.24);
+  --ahig-fill-quaternary: rgba(120, 120, 128, 0.18);
+
+  --ahig-glass-tint: rgba(34, 36, 44, 0.38);
+  --ahig-glass-tint-color: #262932;
+  --ahig-glass-tint-opacity: 0.36;
+  --ahig-glass-rim: rgba(255, 255, 255, 0.34);
+  --ahig-glass-rim-color: #ffffff;
+  --ahig-glass-highlight: rgba(255, 255, 255, 0.94);
+  --ahig-glass-edge-shadow: rgba(0, 0, 0, 0.55);
+  --ahig-glass-shadow-color: rgba(0, 0, 0, 0.62);
+  --ahig-glass-solid-background: var(--ahig-surface-elevated-solid);
+
+  --ahig-shadow-color: rgba(0, 0, 0, 0.6);
+  --ahig-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ahig-shadow-2: 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+  --ahig-shadow-3: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+  --ahig-shadow-4: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include ahig-dark-palette;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include ahig-dark-palette;
+}
+
+// =============================================================================
+// Densidade responsiva — AHIG: 44×44px no toque, 32–36px no ponteiro fino
+// =============================================================================
+@media (pointer: coarse) {
+  :root {
+    --ahig-pad-compact: var(--ahig-space-2);
+    --ahig-pad-control: var(--ahig-space-4);
+    --ahig-control-min-size: 44px;
+    --ahig-control-height-compact: 44px;
+    --ahig-control-height-regular: 44px;
+    --ahig-gap-tight: var(--ahig-space-2);
+    --ahig-gap-group: var(--ahig-space-3);
+    --ahig-gap-section: var(--ahig-space-6);
+  }
+}
+
+@media (pointer: fine) {
+  :root {
+    --ahig-pad-control: var(--ahig-space-3);
+    --ahig-control-min-size: 32px;
+    --ahig-control-height-compact: 32px;
+    --ahig-control-height-regular: 36px;
+  }
+}
+
+// =============================================================================
+// Contrato de layout: Flex-First
+// -----------------------------------------------------------------------------
+// Contêineres usam `display: flex` + `gap` + `min-width: 0`; nunca `width: Npx`.
+// Use `min-width`, `max-width`, `clamp()` e `@container` para adaptar densidade.
+// =============================================================================

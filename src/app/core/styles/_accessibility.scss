@@ -1,0 +1,142 @@
+// =============================================================================
+// Acessibilidade AHIG — redução de transparência e de movimento
+// -----------------------------------------------------------------------------
+// Dois gatilhos independentes e cumulativos:
+//   1. Preferência do sistema  → `@media (prefers-reduced-transparency: reduce)`
+//                                `@media (prefers-reduced-motion: reduce)`
+//   2. Override da aplicação  → `[data-reduce-transparency="true"]`
+//                                `[data-reduce-motion="true"]`
+// O `GlassPreferencesService` sincroniza os atributos no `<html>`; os mesmos
+// atributos também podem ser aplicados em qualquer subárvore para isolar uma
+// região da interface.
+//
+// REGRA CRÍTICA: reduzir transparência NUNCA pode reduzir contraste.
+// Todos os tokens `*-solid` garantem contraste AA/AAA sem `backdrop-filter`.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// Redução de transparência — tokens sólidos de fallback
+// -----------------------------------------------------------------------------
+@mixin ahig-solid-tokens {
+  --ahig-glass-tint: var(--ahig-surface-solid);
+  --ahig-glass-tint-color: var(--ahig-surface-solid);
+  --ahig-glass-tint-opacity: 1;
+  --ahig-glass-blur: 0px;
+  --ahig-glass-saturate: 100%;
+  --ahig-glass-refraction-scale: 0;
+  --ahig-glass-rim: var(--ahig-border-solid);
+  --ahig-glass-rim-color: var(--ahig-border-solid);
+  --ahig-glass-highlight: transparent;
+  --ahig-glass-shadow: var(--ahig-shadow-1);
+  --ahig-glass-solid-background: var(--ahig-surface-elevated-solid);
+
+  --ahig-surface-elevated: var(--ahig-surface-elevated-solid);
+  --ahig-surface-overlay: var(--ahig-surface-overlay-solid);
+  --ahig-surface-sunken: var(--ahig-surface-sunken-solid);
+  --ahig-fill-primary: var(--ahig-surface-sunken-solid);
+  --ahig-fill-secondary: var(--ahig-surface-sunken-solid);
+  --ahig-fill-tertiary: var(--ahig-surface-sunken-solid);
+  --ahig-fill-quaternary: transparent;
+}
+
+// Remove o material translúcido e devolve uma superfície sólida com borda real.
+@mixin ahig-glass-off {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: var(--ahig-glass-solid-background);
+  border-color: var(--ahig-border-solid);
+  box-shadow: var(--ahig-shadow-1);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    @include ahig-solid-tokens;
+  }
+
+  [ahigGlass],
+  .ahig-glass {
+    @include ahig-glass-off;
+  }
+
+  // O glow especular deixa de usar blend aditivo (que "estoura" o contraste)
+  .ahig-spotlight::after {
+    mix-blend-mode: normal;
+  }
+}
+
+[data-reduce-transparency='true'] {
+  @include ahig-solid-tokens;
+}
+
+[data-reduce-transparency='true'] [ahigGlass],
+[data-reduce-transparency='true'] .ahig-glass {
+  @include ahig-glass-off;
+}
+
+[data-reduce-transparency='true'] .ahig-spotlight::after {
+  mix-blend-mode: normal;
+}
+
+// -----------------------------------------------------------------------------
+// Redução de movimento — física de mola, morphing e loop desligados
+// -----------------------------------------------------------------------------
+// GSAP é desligado no `GsapPresetsService` (retorna estado final imediatamente).
+// Aqui garantimos que CSS/Web Animations também respeitem a preferência.
+@mixin ahig-motion-tokens {
+  --ahig-duration-instant: 1ms;
+  --ahig-duration-fast: 100ms;
+  --ahig-duration-base: 150ms;
+  --ahig-duration-slow: 150ms;
+  --ahig-duration-slower: 150ms;
+  --ahig-motion-enabled: 0;
+}
+
+@mixin ahig-motion-off {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 150ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    @include ahig-motion-tokens;
+  }
+
+  *,
+  *::before,
+  *::after {
+    @include ahig-motion-off;
+  }
+}
+
+[data-reduce-motion='true'] {
+  @include ahig-motion-tokens;
+}
+
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  @include ahig-motion-off;
+}
+
+// Feedback tátil (pulso especular no toque) não deve animar sob reduce-motion.
+@media (prefers-reduced-motion: reduce) {
+  .ahig-spotlight[data-ahig-spotlight-pulse='true']::after {
+    animation: none !important;
+  }
+}
+
+[data-reduce-motion='true'] .ahig-spotlight[data-ahig-spotlight-pulse='true']::after {
+  animation: none !important;
+}
+
+// -----------------------------------------------------------------------------
+// Foco visível — nunca remover; apenas padronizar
+// -----------------------------------------------------------------------------
+:where(:focus-visible) {
+  outline: 2px solid var(--ahig-focus-ring);
+  outline-offset: 2px;
+}

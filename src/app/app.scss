@@ -1,0 +1,19 @@
+// Layout raiz — Flex-First, ocupa toda a viewport dinâmica.
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 100dvh;
+  min-width: 0;
+}
+
+// O registro de filtros é absoluto e invisível; não participa do fluxo.
+ahig-glass-filter-registry {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

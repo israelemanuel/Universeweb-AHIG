@@ -1,0 +1,87 @@
+// =============================================================================
+// Spotlight de borda — borda Fresnel + luz radial seguindo o ponteiro
+// -----------------------------------------------------------------------------
+// A diretiva `[ahigSpotlight]` aplica a classe `.ahig-spotlight` no host e o
+// `GlassSpotlightService` escreve, fora do Angular, as variáveis:
+//   --ahig-px / --ahig-py          posição do ponteiro relativa ao host (px)
+//   --ahig-spotlight-radius       raio do halo (px)
+//   --ahig-spotlight-color        cor do brilho especular
+//   --ahig-spotlight-intensity    opacidade final do halo (0–1)
+//
+// Técnica: pseudo-elemento `::after` posicionado sobre a borda (`inset: -1px`)
+// com máscara dupla (`mask-composite: exclude`) para iluminar SOMENTE o anel
+// da borda em TODOS os componentes (botões, cards, inputs, barras, toggles).
+//
+// `::after` é RESERVADO para o spotlight; `::before` fica para o sheen Fresnel.
+// =============================================================================
+
+.ahig-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.ahig-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 2px;
+
+  background: radial-gradient(
+    var(--ahig-spotlight-radius, 210px) circle at var(--ahig-px, 50%) var(--ahig-py, 50%),
+    var(--ahig-spotlight-color, var(--ahig-glass-highlight)) 0%,
+    color-mix(in srgb, var(--ahig-spotlight-color, var(--ahig-glass-highlight)) 72%, transparent) 26%,
+    color-mix(in srgb, var(--ahig-accent) 34%, transparent) 48%,
+    transparent 74%
+  );
+
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+
+  opacity: 0;
+  transition: opacity var(--ahig-duration-fast) var(--ahig-ease-out);
+}
+
+// Desktop (pointer: fine): halo acende por proximidade e hover
+.ahig-spotlight:hover::after,
+.ahig-spotlight[data-ahig-spotlight-active='true']::after {
+  opacity: var(--ahig-spotlight-intensity, 1);
+  will-change: opacity;
+}
+
+// Touch (pointer: coarse): sem hover contínuo — pulso curto no toque
+@media (pointer: coarse) {
+  .ahig-spotlight::after {
+    transition: opacity var(--ahig-duration-fast) linear;
+  }
+
+  .ahig-spotlight[data-ahig-spotlight-pulse='true']::after {
+    animation: ahig-spotlight-pulse 620ms var(--ahig-ease-out) both;
+  }
+}
+
+@keyframes ahig-spotlight-pulse {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: var(--ahig-spotlight-intensity, 1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+[data-spotlight='false'] .ahig-spotlight::after {
+  display: none !important;
+  opacity: 0 !important;
+  animation: none !important;
+}

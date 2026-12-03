@@ -1,0 +1,424 @@
+// =============================================================================
+// View Transitions — transições de tela na GPU (withViewTransitions)
+// -----------------------------------------------------------------------------
+// Regras rígidas (README §5):
+//  - Os snapshots `::view-transition-old/new` animam SOMENTE `translate3d`,
+//    `scale3d`, `rotate`, `clip-path` e `opacity` (compositor, sem reflow).
+//  - NUNCA animar `filter`, `blur()` ou `backdrop-filter` nos snapshots de tela
+//    inteira: o `feDisplacementMap` já é caro e o blur frame-a-frame destruiria
+//    o FPS. A refração da borda fica concentrada em `ahig-vt-lens` e `ahig-vt-lens-dome`.
+//  - Direcionalidade é definida pelo `Router` em `app.config.ts`
+//    (`trackViewTransitionDirection`), que escreve
+//    `<html data-ahig-vt-direction="push|pop|lens|fade">` e opcionalmente
+//    `<html data-ahig-vt-lens="active">`.
+//  - IMPORTANTE CSS: `::view-transition-*` tem `:root` (`<html>`) como elemento
+//    originador, portanto NÃO pode haver espaço entre `:root[...]` e `::view-transition-*`.
+//  - Sob `reduce-motion`, a transição vira um fade curto de `opacity` (150ms).
+// =============================================================================
+
+:root {
+  --ahig-vt-duration: var(--ahig-duration-slow, 340ms);
+  --ahig-vt-lens-duration: 720ms;
+  --ahig-vt-duration-reduced: 150ms;
+  --ahig-vt-ease: var(--ahig-ease-ios, cubic-bezier(0.32, 0.72, 0, 1));
+  --ahig-vt-ease-lens: linear;
+  --ahig-vt-origin-x: 50%;
+  --ahig-vt-origin-y: 50%;
+}
+
+// -----------------------------------------------------------------------------
+// Keyframes — apenas transform (3D), clip-path e opacity
+// -----------------------------------------------------------------------------
+@keyframes ahig-vt-fade-in {
+  from {
+    opacity: 0;
+    transform: scale3d(0.985, 0.985, 1) translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ahig-vt-fade-out {
+  from {
+    opacity: 1;
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: scale3d(1.01, 1.01, 1) translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes ahig-vt-push-in {
+  from {
+    opacity: 1;
+    transform: translate3d(100%, 0, 0) scale3d(1, 1, 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes ahig-vt-push-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  to {
+    opacity: 0.72;
+    transform: translate3d(-28%, 0, 0) scale3d(0.985, 0.985, 1);
+  }
+}
+
+@keyframes ahig-vt-pop-in {
+  from {
+    opacity: 0.72;
+    transform: translate3d(-28%, 0, 0) scale3d(0.985, 0.985, 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes ahig-vt-pop-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(100%, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Liquid Lens Reveal em 2 tempos (rotas irmãs / não aninhadas)
+//  - 0%–26%: bolha de vidro nasce, estica e faz antecipação SOBRE a cena antiga
+//            enquanto a nova cena permanece fechada (0vmax).
+//  - 26%–44%: nova cena floresce do centro por dentro da gota (zoom + foco).
+//  - 44%–100%: elipse estica organicamente X/Y com rotação suave e borda RGB
+//              até preencher 100% da viewport em foco nítido.
+// -----------------------------------------------------------------------------
+@keyframes ahig-vt-lens-old {
+  0% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+  26% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  100% {
+    opacity: 0.76;
+    transform: scale3d(0.94, 0.94, 1);
+  }
+}
+
+@keyframes ahig-vt-lens-new {
+  0% {
+    opacity: 0;
+    transform: perspective(680px) translate3d(0, 0, 150px) rotateX(14deg) rotateY(-9deg)
+      scale3d(1.04, 1.04, 1);
+    clip-path: ellipse(0vmax 0vmax at var(--ahig-vt-origin-x, 50%) var(--ahig-vt-origin-y, 50%));
+  }
+  26% {
+    opacity: 0;
+    transform: perspective(680px) translate3d(0, 0, 125px) rotateX(12deg) rotateY(-7deg)
+      scale3d(1.02, 1.02, 1);
+    clip-path: ellipse(0vmax 0vmax at var(--ahig-vt-origin-x, 50%) var(--ahig-vt-origin-y, 50%));
+    animation-timing-function: cubic-bezier(0.32, 0, 0.65, 0.72);
+  }
+  44% {
+    opacity: 0.92;
+    transform: perspective(680px) translate3d(0, 0, 78px) rotateX(9deg) rotateY(-5.5deg)
+      scale3d(0.99, 0.99, 1);
+    clip-path: ellipse(20vmax 17vmax at var(--ahig-vt-origin-x, 50%) var(--ahig-vt-origin-y, 50%));
+    animation-timing-function: cubic-bezier(0.25, 0.35, 0.55, 0.85);
+  }
+  68% {
+    opacity: 1;
+    transform: perspective(680px) translate3d(0, 0, 26px) rotateX(3.2deg) rotateY(-2deg)
+      scale3d(1, 1, 1);
+    clip-path: ellipse(44.5vmax 51.5vmax at var(--ahig-vt-origin-x, 50%) var(--ahig-vt-origin-y, 50%));
+    animation-timing-function: cubic-bezier(0.22, 0.65, 0.36, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(680px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)
+      scale3d(1, 1, 1);
+    clip-path: ellipse(132vmax 132vmax at var(--ahig-vt-origin-x, 50%) var(--ahig-vt-origin-y, 50%));
+  }
+}
+
+@keyframes ahig-vt-lens-dome {
+  0% {
+    opacity: 0;
+    transform: perspective(680px) scale3d(0.08, 0.08, 1) rotate(-12deg) rotateX(12deg)
+      rotateY(-8deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  14% {
+    opacity: 0.95;
+    transform: perspective(680px) scale3d(0.92, 0.78, 1) rotate(-8deg) rotateX(10deg)
+      rotateY(-6deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  26% {
+    opacity: 1;
+    transform: perspective(680px) scale3d(0.64, 0.7, 1) rotate(-4deg) rotateX(8deg)
+      rotateY(-5deg);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.65, 0.72);
+  }
+  44% {
+    opacity: 0.35;
+    transform: perspective(680px) scale3d(1.75, 1.48, 1) rotate(5deg) rotateX(5deg)
+      rotateY(-3deg);
+    animation-timing-function: cubic-bezier(0.25, 0.35, 0.36, 1);
+  }
+  54%,
+  100% {
+    opacity: 0;
+    transform: perspective(680px) scale3d(2.45, 2.55, 1) rotate(0deg) rotateX(2deg)
+      rotateY(-1deg);
+  }
+}
+
+@keyframes ahig-vt-lens-bubble {
+  0% {
+    opacity: 0;
+    transform: perspective(680px) scale3d(0.08, 0.08, 1) rotate(-12deg) rotateX(12deg)
+      rotateY(-8deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  14% {
+    opacity: 1;
+    transform: perspective(680px) scale3d(0.92, 0.78, 1) rotate(-8deg) rotateX(10deg)
+      rotateY(-6deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  26% {
+    opacity: 1;
+    transform: perspective(680px) scale3d(0.64, 0.7, 1) rotate(-4deg) rotateX(8deg)
+      rotateY(-5deg);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.65, 0.72);
+  }
+  44% {
+    opacity: 1;
+    transform: perspective(680px) scale3d(1.75, 1.48, 1) rotate(5deg) rotateX(6deg)
+      rotateY(-4deg);
+    animation-timing-function: cubic-bezier(0.25, 0.35, 0.55, 0.85);
+  }
+  68% {
+    opacity: 0.96;
+    transform: perspective(680px) scale3d(3.85, 4.45, 1) rotate(-3deg) rotateX(2.5deg)
+      rotateY(-1.5deg);
+    animation-timing-function: cubic-bezier(0.22, 0.65, 0.36, 1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: perspective(680px) scale3d(10.2, 10.2, 1) rotate(0deg) rotateX(0deg)
+      rotateY(0deg);
+  }
+}
+
+@keyframes ahig-vt-reduced-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ahig-vt-reduced-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Duração / curva padrão de todos os snapshots (inclusive elementos nomeados)
+// -----------------------------------------------------------------------------
+::view-transition-group(root),
+::view-transition-group(*) {
+  animation-duration: var(--ahig-vt-duration);
+  animation-timing-function: var(--ahig-vt-ease);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--ahig-vt-duration);
+  animation-timing-function: var(--ahig-vt-ease);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+  // `will-change` aqui é temporário por natureza: só existe durante o snapshot.
+  will-change: transform, opacity;
+}
+
+// -----------------------------------------------------------------------------
+// Direção padrão: zoom/fade sutil a partir da origem (sem direção conhecida)
+// -----------------------------------------------------------------------------
+::view-transition-old(root) {
+  animation-name: ahig-vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation-name: ahig-vt-fade-in;
+}
+
+// -----------------------------------------------------------------------------
+// push → avançar na hierarquia (entra pela direita, sai pela esquerda)
+// pop  → voltar na hierarquia (entra pela esquerda, sai pela direita acima)
+// -----------------------------------------------------------------------------
+:root[data-ahig-vt-direction='push']::view-transition-old(root) {
+  z-index: 1;
+  animation-name: ahig-vt-push-out;
+}
+
+:root[data-ahig-vt-direction='push']::view-transition-new(root) {
+  z-index: 2;
+  animation-name: ahig-vt-push-in;
+}
+
+:root[data-ahig-vt-direction='pop']::view-transition-old(root) {
+  z-index: 2;
+  animation-name: ahig-vt-pop-out;
+}
+
+:root[data-ahig-vt-direction='pop']::view-transition-new(root) {
+  z-index: 1;
+  animation-name: ahig-vt-pop-in;
+}
+
+// -----------------------------------------------------------------------------
+// lens → telas irmãs / não aninhadas: revelação orgânica Liquid Glass
+// -----------------------------------------------------------------------------
+:root[data-ahig-vt-lens='active'] ahig-liquid-lens-overlay .ahig-vt-lens,
+:root[data-ahig-vt-lens='active'] ahig-liquid-lens-overlay .ahig-vt-lens-dome {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+:root[data-ahig-vt-lens='active'] ahig-liquid-lens-overlay .ahig-vt-lens {
+  view-transition-name: ahig-vt-lens !important;
+}
+
+:root[data-ahig-vt-lens='active'] ahig-liquid-lens-overlay .ahig-vt-lens-dome {
+  view-transition-name: ahig-vt-lens-dome !important;
+}
+
+:root[data-ahig-vt-direction='lens']::view-transition-group(root) {
+  z-index: 1;
+  animation-duration: var(--ahig-vt-lens-duration);
+  animation-timing-function: var(--ahig-vt-ease-lens);
+}
+
+:root[data-ahig-vt-direction='lens']::view-transition-old(root),
+:root[data-ahig-vt-direction='lens']::view-transition-new(root) {
+  animation-duration: var(--ahig-vt-lens-duration);
+  animation-timing-function: var(--ahig-vt-ease-lens);
+}
+
+:root[data-ahig-vt-direction='lens']::view-transition-old(root) {
+  z-index: 1;
+  animation-name: ahig-vt-lens-old;
+}
+
+:root[data-ahig-vt-direction='lens']::view-transition-new(root) {
+  z-index: 2;
+  transform-origin: var(--ahig-vt-origin-x, 50%) var(--ahig-vt-origin-y, 50%);
+  will-change: transform, opacity;
+  animation-name: ahig-vt-lens-new;
+}
+
+:root[data-ahig-vt-direction='lens']::view-transition-group(ahig-vt-lens-dome) {
+  z-index: 3;
+  pointer-events: none;
+  animation-duration: var(--ahig-vt-lens-duration);
+  animation-timing-function: var(--ahig-vt-ease-lens);
+}
+
+:root[data-ahig-vt-direction='lens']::view-transition-old(ahig-vt-lens-dome),
+:root[data-ahig-vt-direction='lens']::view-transition-old(ahig-vt-lens) {
+  display: none;
+}
+
+:root[data-ahig-vt-direction='lens']::view-transition-new(ahig-vt-lens-dome) {
+  mix-blend-mode: normal;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation-name: ahig-vt-lens-dome;
+  animation-duration: var(--ahig-vt-lens-duration);
+  animation-timing-function: var(--ahig-vt-ease-lens);
+  animation-fill-mode: both;
+}
+
+:root[data-ahig-vt-direction='lens']::view-transition-group(ahig-vt-lens) {
+  z-index: 4;
+  pointer-events: none;
+  animation-duration: var(--ahig-vt-lens-duration);
+  animation-timing-function: var(--ahig-vt-ease-lens);
+}
+
+:root[data-ahig-vt-direction='lens']::view-transition-new(ahig-vt-lens) {
+  mix-blend-mode: normal;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation-name: ahig-vt-lens-bubble;
+  animation-duration: var(--ahig-vt-lens-duration);
+  animation-timing-function: var(--ahig-vt-ease-lens);
+  animation-fill-mode: both;
+}
+
+// -----------------------------------------------------------------------------
+// Reduce Motion — apenas fade curto de opacity, sem deslocamento nem escala
+// Respeita o override manual `data-reduce-motion="false"` (botão Mola GPU).
+// -----------------------------------------------------------------------------
+@mixin ahig-vt-reduced-motion($root) {
+  #{$root}::view-transition-group(root),
+  #{$root}::view-transition-group(*) {
+    animation-duration: var(--ahig-vt-duration-reduced) !important;
+    animation-timing-function: linear !important;
+  }
+
+  #{$root}::view-transition-group(ahig-vt-lens),
+  #{$root}::view-transition-group(ahig-vt-lens-dome) {
+    display: none !important;
+  }
+
+  #{$root}::view-transition-old(root) {
+    animation-name: ahig-vt-reduced-fade-out !important;
+    animation-duration: var(--ahig-vt-duration-reduced) !important;
+    animation-timing-function: linear !important;
+  }
+
+  #{$root}::view-transition-new(root) {
+    clip-path: none !important;
+    animation-name: ahig-vt-reduced-fade-in !important;
+    animation-duration: var(--ahig-vt-duration-reduced) !important;
+    animation-timing-function: linear !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @include ahig-vt-reduced-motion(':root:not([data-reduce-motion="false"])');
+}
+
+@include ahig-vt-reduced-motion(':root[data-reduce-motion="true"]');
+
+// =============================================================================
+// Para a próxima IA:
+//  - Nunca declare `filter`/`backdrop-filter` em `::view-transition-*`.
+//  - Nunca coloque espaço entre `:root[...]` e `::view-transition-*`.
+//  - Para definir origem a partir de um aside/card:
+//    `inject(AhigViewTransitionService).setOriginFromElement(el)`.
+// =============================================================================

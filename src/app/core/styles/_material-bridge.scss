@@ -1,0 +1,149 @@
+// =============================================================================
+// Material 3 Bridge — ponte UNIDIRECIONAL AHIG → MD3
+// -----------------------------------------------------------------------------
+// Regra de ouro: o fluxo é SEMPRE `--ahig-*` → `--mat-sys-*`.
+// Nenhum token `--ahig-*` pode ser definido a partir de um token `--mat-sys-*`.
+// Assim o fallback do Angular Material 3 (temporário) herda Light/Dark,
+// `reduce-transparency` e a identidade AHIG sem acoplar o design system ao MD3.
+//
+// Ordem de carregamento: o tema M3 pré-construído entra em `angular.json`
+// (styles[0]) e este arquivo depois. `:root` (0,1,0) vence `html` (0,0,1) do
+// tema, portanto os valores AHIG sempre prevalecem — em qualquer ordem.
+// =============================================================================
+
+:root {
+  // ---------------------------------------------------------------------------
+  // Cor — primária / accent
+  // ---------------------------------------------------------------------------
+  --mat-sys-primary: var(--ahig-accent);
+  --mat-sys-on-primary: var(--ahig-label-on-accent);
+  --mat-sys-primary-container: var(--ahig-accent-soft);
+  --mat-sys-on-primary-container: var(--ahig-accent);
+  --mat-sys-primary-fixed: var(--ahig-accent);
+  --mat-sys-primary-fixed-dim: var(--ahig-accent-hover);
+  --mat-sys-on-primary-fixed: var(--ahig-label-on-accent);
+  --mat-sys-on-primary-fixed-variant: var(--ahig-accent);
+
+  // ---------------------------------------------------------------------------
+  // Cor — secundária / terciária
+  // ---------------------------------------------------------------------------
+  --mat-sys-secondary: var(--ahig-label-secondary);
+  --mat-sys-on-secondary: var(--ahig-label-primary);
+  --mat-sys-secondary-container: var(--ahig-fill-secondary);
+  --mat-sys-on-secondary-container: var(--ahig-label-primary);
+  --mat-sys-secondary-fixed: var(--ahig-fill-primary);
+  --mat-sys-secondary-fixed-dim: var(--ahig-fill-secondary);
+  --mat-sys-on-secondary-fixed: var(--ahig-label-primary);
+  --mat-sys-on-secondary-fixed-variant: var(--ahig-label-secondary);
+
+  --mat-sys-tertiary: var(--ahig-success);
+  --mat-sys-on-tertiary: var(--ahig-label-on-accent);
+  --mat-sys-tertiary-container: color-mix(in srgb, var(--ahig-success) 16%, var(--ahig-surface-solid));
+  --mat-sys-on-tertiary-container: var(--ahig-label-primary);
+  --mat-sys-tertiary-fixed: var(--ahig-success);
+  --mat-sys-tertiary-fixed-dim: color-mix(in srgb, var(--ahig-success) 70%, var(--ahig-surface-solid));
+  --mat-sys-on-tertiary-fixed: var(--ahig-label-on-accent);
+  --mat-sys-on-tertiary-fixed-variant: var(--ahig-label-primary);
+
+  // ---------------------------------------------------------------------------
+  // Cor — erro
+  // ---------------------------------------------------------------------------
+  --mat-sys-error: var(--ahig-destructive);
+  --mat-sys-on-error: var(--ahig-label-on-destructive);
+  --mat-sys-error-container: var(--ahig-destructive-soft);
+  --mat-sys-on-error-container: var(--ahig-destructive);
+
+  // ---------------------------------------------------------------------------
+  // Cor — superfícies / fundos
+  // ---------------------------------------------------------------------------
+  --mat-sys-background: var(--ahig-background-primary);
+  --mat-sys-on-background: var(--ahig-label-primary);
+
+  --mat-sys-surface: var(--ahig-surface-elevated);
+  --mat-sys-on-surface: var(--ahig-label-primary);
+  --mat-sys-surface-variant: var(--ahig-fill-tertiary);
+  --mat-sys-on-surface-variant: var(--ahig-label-secondary);
+
+  --mat-sys-surface-dim: var(--ahig-background-primary);
+  --mat-sys-surface-bright: var(--ahig-surface-solid);
+  --mat-sys-surface-container-lowest: var(--ahig-surface-solid);
+  --mat-sys-surface-container-low: var(--ahig-background-secondary);
+  --mat-sys-surface-container: var(--ahig-surface-elevated);
+  --mat-sys-surface-container-high: var(--ahig-surface-elevated-solid);
+  --mat-sys-surface-container-highest: var(--ahig-surface-elevated-solid);
+  --mat-sys-surface-tint: var(--ahig-accent);
+
+  // ---------------------------------------------------------------------------
+  // Cor — contornos, inversos, scrim e sombra
+  // ---------------------------------------------------------------------------
+  --mat-sys-outline: var(--ahig-separator-opaque);
+  --mat-sys-outline-variant: var(--ahig-separator);
+
+  --mat-sys-inverse-surface: var(--ahig-label-primary);
+  --mat-sys-inverse-on-surface: var(--ahig-background-primary);
+  --mat-sys-inverse-primary: var(--ahig-accent);
+
+  --mat-sys-scrim: var(--ahig-scrim);
+  --mat-sys-shadow: var(--ahig-shadow-color);
+
+  // ---------------------------------------------------------------------------
+  // State layers — ripple/hover do Material seguindo o ritmo AHIG
+  // ---------------------------------------------------------------------------
+  --mat-sys-hover-state-layer-opacity: var(--ahig-state-hover-opacity);
+  --mat-sys-focus-state-layer-opacity: var(--ahig-state-focus-opacity);
+  --mat-sys-pressed-state-layer-opacity: var(--ahig-state-pressed-opacity);
+  --mat-sys-dragged-state-layer-opacity: var(--ahig-state-dragged-opacity);
+
+  // ---------------------------------------------------------------------------
+  // Forma (corner) — MD3 consome os raios AHIG
+  // ---------------------------------------------------------------------------
+  --mat-sys-corner-none: var(--ahig-radius-none);
+  --mat-sys-corner-extra-small: var(--ahig-radius-xs);
+  --mat-sys-corner-small: var(--ahig-radius-sm);
+  --mat-sys-corner-medium: var(--ahig-radius-md);
+  --mat-sys-corner-large: var(--ahig-radius-lg);
+  --mat-sys-corner-extra-large: var(--ahig-radius-xl);
+  --mat-sys-corner-full: var(--ahig-radius-pill);
+
+  --mat-sys-corner-extra-small-top: var(--ahig-radius-xs) var(--ahig-radius-xs) var(--ahig-radius-none)
+    var(--ahig-radius-none);
+  --mat-sys-corner-small-top: var(--ahig-radius-sm) var(--ahig-radius-sm) var(--ahig-radius-none)
+    var(--ahig-radius-none);
+  --mat-sys-corner-medium-top: var(--ahig-radius-md) var(--ahig-radius-md) var(--ahig-radius-none)
+    var(--ahig-radius-none);
+  --mat-sys-corner-large-top: var(--ahig-radius-lg) var(--ahig-radius-lg) var(--ahig-radius-none)
+    var(--ahig-radius-none);
+  --mat-sys-corner-extra-large-top: var(--ahig-radius-xl) var(--ahig-radius-xl) var(--ahig-radius-none)
+    var(--ahig-radius-none);
+  --mat-sys-corner-large-start: var(--ahig-radius-lg) var(--ahig-radius-none) var(--ahig-radius-none)
+    var(--ahig-radius-lg);
+  --mat-sys-corner-large-end: var(--ahig-radius-none) var(--ahig-radius-lg) var(--ahig-radius-lg)
+    var(--ahig-radius-none);
+
+  // ---------------------------------------------------------------------------
+  // Elevação — MD3 level0..5 → sombras AHIG (baixas, difusas e frias)
+  // ---------------------------------------------------------------------------
+  --mat-sys-level0: none;
+  --mat-sys-level1: var(--ahig-shadow-1);
+  --mat-sys-level2: var(--ahig-shadow-2);
+  --mat-sys-level3: var(--ahig-shadow-3);
+  --mat-sys-level4: var(--ahig-shadow-3);
+  --mat-sys-level5: var(--ahig-shadow-4);
+
+  // ---------------------------------------------------------------------------
+  // Tipografia — famílias AHIG em todos os papéis MD3
+  // ---------------------------------------------------------------------------
+  @each $role in (display-large, display-medium, display-small, headline-large, headline-medium,
+    headline-small, title-large, title-medium, title-small, body-large, body-medium, body-small,
+    label-large, label-medium, label-small)
+  {
+    --mat-sys-#{$role}-font: var(--ahig-font-sans);
+  }
+}
+
+// =============================================================================
+// Contrato para a próxima IA:
+//  - Use `--mat-sys-*` SOMENTE dentro dos componentes de fallback do Material.
+//  - Componentes `ahig-*` usam exclusivamente `--ahig-*`.
+//  - Nunca escreva em `--ahig-*` a partir de `--mat-sys-*`.
+// =============================================================================

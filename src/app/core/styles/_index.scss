@@ -1,0 +1,20 @@
+// =============================================================================
+// AHIG core styles — ponto único de entrada
+// -----------------------------------------------------------------------------
+// Ordem de carregamento intencional (cascata):
+//   1. tokens           → define a paleta e as escalas (fonte de verdade)
+//   2. material-bridge  → projeta --ahig-* em --mat-sys-* (M3 fallback)
+//   3. glass-surfaces   → material Liquid Glass base ([ahigGlass])
+//   4. spotlight        → borda especular interativa ([ahigSpotlight])
+//   5. accessibility    → overrides de última instância (reduce-*)
+//   6. view-transitions → snapshots de navegação na GPU
+//
+// Use no `styles.scss` global:  `@use 'app/core/styles' as ahig;`
+// =============================================================================
+
+@use 'tokens';
+@use 'material-bridge';
+@use 'glass-surfaces';
+@use 'spotlight';
+@use 'accessibility';
+@use 'view-transitions';
