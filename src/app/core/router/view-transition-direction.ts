@@ -34,7 +34,7 @@ const VT_ORIGIN_Y_VAR = '--ahig-vt-origin-y';
 @Injectable({ providedIn: 'root' })
 export class AhigViewTransitionService {
   private readonly document = inject(DOCUMENT);
-  private readonly router = inject(Router);
+  private readonly router = inject(Router, { optional: true });
   private readonly prefs = inject(GlassPreferencesService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
@@ -107,7 +107,7 @@ export class AhigViewTransitionService {
     const canAnimateLens = direction === 'lens' && !this.isReducedMotionActive();
     let navSub: { unsubscribe(): void } | undefined;
 
-    if (canAnimateLens) {
+    if (canAnimateLens && this.router) {
       navSub = this.router.events
         .pipe(
           filter(

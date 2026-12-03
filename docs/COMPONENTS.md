@@ -24,6 +24,22 @@ Legenda de status:
 | Text field | `ahig-text-field` | `surface-input` | ✅ |
 | Dialog | `ahig-dialog` | `surface-modal` | 🟡 |
 | Dialog double | `ahig-dialog-double` | `surface-modal` | 🟡 |
+| Card | `ahig-card` | `surface-card` | ✅ |
+| Empty state | `ahig-empty-state` | `surface-card` + `button-icon` | ✅ |
+| Accordion | `ahig-accordion` / `ahig-accordion-item` | `surface-card` | ✅ |
+| KPI tile | `ahig-kpi-tile` | `surface-card` + `surface-capsule` | ✅ |
+| Textarea | `ahig-textarea` | `surface-input` | ✅ |
+| Checkbox | `ahig-checkbox` | `surface-input` | ✅ |
+| Radio group / Radio | `ahig-radio-group` / `ahig-radio` | `surface-input` | ✅ |
+| Select / Option | `ahig-select` / `ahig-option` | `surface-input` + `surface-popover` | ✅ |
+| Autocomplete | `ahig-autocomplete` | `surface-input` + `surface-popover` | ✅ |
+| Calendar / Date picker | `ahig-calendar` / `ahig-date-picker` | `surface-input` + `surface-popover` | ✅ |
+| Navigation bar | `ahig-navigation-bar` | `surface-bar` / `surface-capsule` | ✅ |
+| Nav bar / item (dock) | `ahig-nav-bar` / `ahig-nav-item` | `surface-capsule` + `button-pill` | ✅ |
+| Sidebar / Shell | `ahig-sidebar` / `ahig-shell` | `surface-sidebar` | ✅ |
+| Page header / Container | `ahig-page-header` / `ahig-container` | — | ✅ |
+| Tabs / Tab | `ahig-tabs` / `ahig-tab` | `surface-capsule` + `button-pill` | ✅ |
+| Drawer | `ahig-drawer` | `surface-sheet` | ✅ |
 
 ---
 
@@ -187,6 +203,327 @@ Projeções: `[ahigDialogActions]`, `[ahigDialogAside]`, `[ahigDialogAsideAction
 
 > **Dívida:** breakpoints medem a própria largura → `Main + Aside` lado a lado inalcançável; Aside overlay não move foco/`inert` no Main.
 
+### `ahig-card`
+
+```html
+<ahig-card variant="glass" padding="regular" interactive>
+  <div ahigCardHeader>Cabeçalho</div>
+  Conteúdo principal
+  <div ahigCardFooter>Rodapé</div>
+</ahig-card>
+```
+
+| Input | Tipo | Default |
+| :--- | :--- | :--- |
+| `variant` | `'glass' \| 'tinted' \| 'elevated' \| 'outlined' \| 'plain'` | `'glass'` |
+| `padding` | `'none' \| 'compact' \| 'regular' \| 'spacious'` | `'regular'` |
+| `fullHeight` | `booleanAttribute` | `false` |
+| `fullWidth` | `booleanAttribute` | `false` |
+| `interactive` | `booleanAttribute` | `false` |
+| `spotlight` | `booleanAttribute` | `true` |
+| `ariaLabel` | `string \| null` | `null` |
+
+Projeções: `[ahigCardHeader]`, conteúdo padrão, `[ahigCardFooter]`.
+
+### `ahig-empty-state`
+
+```html
+<ahig-empty-state title="Lista vazia" description="Adicione itens." icon="inbox">
+  <ahig-button variant="tinted">Criar item</ahig-button>
+</ahig-empty-state>
+```
+
+| Input | Tipo | Default |
+| :--- | :--- | :--- |
+| `title` | `string` (obrigatório) | — |
+| `description` | `string` | `''` |
+| `icon` | `AhigIconName` | `'clipboard-list'` |
+| `compact` | `booleanAttribute` | `false` |
+| `ariaLabel` | `string \| null` | `null` |
+
+### `ahig-accordion` & `ahig-accordion-item`
+
+```html
+<ahig-accordion [multi]="false" ariaLabel="Dúvidas">
+  <ahig-accordion-item title="Pergunta" [expanded]="true">
+    Resposta
+  </ahig-accordion-item>
+</ahig-accordion>
+```
+
+| Componente | Input / Model / Output | Tipo | Default |
+| :--- | :--- | :--- | :--- |
+| `ahig-accordion` | `multi` / `ariaLabel` | `booleanAttribute` / `string \| null` | `false` / `null` |
+| `ahig-accordion-item` | `title` / `disabled` | `string` / `booleanAttribute` | `''` / `false` |
+| `ahig-accordion-item` | `expanded` (`model`) / `toggled` (`output`) | `boolean` | `false` |
+
+Projeção opcional: `[ahigAccordionHeader]` no item.
+
+### `ahig-kpi-tile`
+
+```html
+<ahig-kpi-tile
+  layout="feature"
+  category="Vendas"
+  label="Receita"
+  [value]="128"
+  showProgress
+  [progress]="82"
+/>
+```
+
+| Input / Output | Tipo | Default |
+| :--- | :--- | :--- |
+| `category` / `label` / `value` | `string` / `string` / `string \| number` | obrigatório |
+| `layout` / `tone` | `'standard' \| 'wide' \| 'feature'` / `AhigKpiTone` | `'standard'` / `'accent'` |
+| `valueSuffix` / `hint` | `string` | `''` |
+| `icon` / `categoryIcon` | `AhigIconName` | `'sparkles'` / `'layers'` |
+| `showProgress` / `progress` | `booleanAttribute` / `number` | `false` / `0` |
+| `progressLabel` / `progressCaption` | `string` | `''` |
+| `breakdown` | `readonly AhigKpiBreakdownItem[]` | `[]` |
+| `liveBadge` / `liveBadgeTone` | `string` / `AhigBadgeTone` | `''` / `'success'` |
+| `actionLabel` / `actionPressed` (`output`) | `string` / `void` | `''` |
+
+### `ahig-textarea`
+
+```html
+<ahig-textarea
+  label="Observações"
+  [rows]="4"
+  [maxLength]="200"
+  showCharacterCount
+  autoResize
+  [(value)]="notes"
+/>
+```
+
+| Input | Tipo | Default |
+| :--- | :--- | :--- |
+| `label` / `ariaLabel` / `placeholder` | `string` / `string \| null` / `string` | `''` / `null` / `''` |
+| `rows` / `resize` | `number` / `'none' \| 'vertical' \| 'horizontal' \| 'both'` | `4` / `'vertical'` |
+| `maxLength` / `showCharacterCount` / `autoResize` | `number \| null` / `booleanAttribute` | `null` / `false` / `false` |
+| `hint` / `error` / `required` / `disabled` | `string` / `string` / `booleanAttribute` | `''` / `''` / `false` |
+| `value` (`model`) | `string` | `''` |
+
+Suporta `ControlValueAccessor` (`formControl` / `ngModel`).
+
+### `ahig-checkbox`
+
+```html
+<ahig-checkbox
+  label="Receber notificações"
+  description="Resumo semanal"
+  [(checked)]="accepted"
+/>
+```
+
+| Input / Output | Tipo | Default |
+| :--- | :--- | :--- |
+| `label` / `description` / `ariaLabel` | `string` / `string` / `string \| null` | `''` / `''` / `null` |
+| `required` / `disabled` | `booleanAttribute` | `false` |
+| `checked` (`model`) / `indeterminate` (`model`) | `boolean` | `false` |
+| `changed` (`output`) | `boolean` | — |
+
+Suporta `ControlValueAccessor`.
+
+### `ahig-radio-group` e `ahig-radio`
+
+```html
+<ahig-radio-group label="Plano" orientation="horizontal" [(value)]="plan">
+  <ahig-radio value="basic" label="Básico" />
+  <ahig-radio value="pro" label="Pro" description="Acesso completo" />
+</ahig-radio-group>
+```
+
+| Componente | Input / Output | Tipo | Default |
+| :--- | :--- | :--- | :--- |
+| `ahig-radio-group` | `label` / `ariaLabel` / `error` | `string` / `string \| null` / `string` | `''` / `null` / `''` |
+| `ahig-radio-group` | `orientation` / `disabled` | `'vertical' \| 'horizontal'` / `booleanAttribute` | `'vertical'` / `false` |
+| `ahig-radio-group` | `value` (`model`, emite `valueChange`) | `unknown` | `null` |
+| `ahig-radio` | `value` (obrigatório) | `unknown` | — |
+| `ahig-radio` | `label` / `description` / `disabled` | `string` / `string` / `booleanAttribute` | `''` / `''` / `false` |
+
+`ahig-radio-group` implementa `ControlValueAccessor` e roving `tabindex` com setas, `Home` e `End`.
+
+### `ahig-select` e `ahig-option`
+
+```html
+<ahig-select label="Ambiente" searchable [(value)]="env">
+  <ahig-option value="dev" label="Desenvolvimento" icon="sliders" />
+  <ahig-option value="prd" label="Produção" badge="Live" />
+</ahig-select>
+```
+
+| Componente | Input / Model | Tipo | Default |
+| :--- | :--- | :--- | :--- |
+| `ahig-select` | `label` / `ariaLabel` / `placeholder` | `string` / `string \| null` / `string` | `''` / `null` / `'Selecione...'` |
+| `ahig-select` | `searchable` / `searchPlaceholder` / `emptyMessage` | `booleanAttribute` / `string` / `string` | `false` / `'Filtrar opções...'` |
+| `ahig-select` | `selectedText` / `displayWith` | `string` / `((v: unknown) => string) \| null` | `''` / `null` |
+| `ahig-select` | `hint` / `error` / `required` / `disabled` | `string` / `booleanAttribute` | `''` / `false` |
+| `ahig-select` | `value` (`model`) | `unknown` | `null` |
+| `ahig-option` | `value` (obrigatório) / `label` / `icon` / `badge` | `unknown` / `string` / `AhigIconName \| null` / `string` | — / `''` / `null` / `''` |
+| `ahig-option` | `hideCheck` / `disabled` | `booleanAttribute` | `false` |
+
+### `ahig-autocomplete`
+
+```html
+<ahig-autocomplete
+  label="Cidade"
+  allowCreate
+  [options]="cities"
+  [(value)]="selectedCity"
+  (queryChange)="onSearch($event)"
+/>
+```
+
+| Input / Output | Tipo | Default |
+| :--- | :--- | :--- |
+| `options` | `readonly AhigAutocompleteOption[]` | `[]` |
+| `displayWith` / `filterFn` | funções opcionais de formatação e filtro | `null` |
+| `allowCreate` / `allowCustom` / `createLabel` | `booleanAttribute` / `string` | `false` / `'Cadastrar novo'` |
+| `prefixIcon` / `clearable` / `loading` | `AhigIconName \| null` / `booleanAttribute` | `'search'` / `true` / `false` |
+| `panelHeaderTitle` / `emptyMessage` | `string` | `''` / `'Nenhuma opção encontrada'` |
+| `value` (`model`) / `query` (`model`) | `unknown` / `string` | `null` / `''` |
+| `optionSelected` / `created` (`output`) | `AhigAutocompleteOption` / `string` | — |
+
+Ambos suportam `ControlValueAccessor` (`formControl` / `ngModel`).
+
+### `ahig-calendar`
+
+```html
+<ahig-calendar
+  viewMode="month"
+  locale="pt-BR"
+  [(selectedDay)]="selectedDay"
+  [events]="events"
+/>
+```
+
+| Input / Model / Output | Tipo | Default |
+| :--- | :--- | :--- |
+| `viewMode` / `locale` / `weekStartsOn` | `'month' \| 'week' \| 'day'` / `string` / `0 \| 1` | `'month'` / `'pt-BR'` / `0` |
+| `minDate` / `maxDate` / `holidays` | `string \| null` / `readonly string[]` | `null` / `[]` |
+| `events` / `showHeader` / `compact` | `readonly AhigCalendarEvent[]` / `booleanAttribute` | `[]` / `true` / `false` |
+| `selectedDay` (`model`) / `anchorDate` (`model`) | `string \| null` / `string` | `null` / hoje (`YYYY-MM-DD`) |
+| `eventSelected` (`output`) | `AhigCalendarEvent` | — |
+
+Usa `Intl.DateTimeFormat` e grade navegável por setas, `Home`, `End`, `PageUp` e `PageDown`.
+
+### `ahig-date-picker`
+
+```html
+<ahig-date-picker
+  label="Data e hora"
+  enableTime
+  [(value)]="deadline"
+/>
+```
+
+| Input / Model | Tipo | Default |
+| :--- | :--- | :--- |
+| `label` / `ariaLabel` / `placeholder` | `string` / `string \| null` / `string` | `''` / `null` / `'Selecione a data...'` |
+| `locale` / `minDate` / `maxDate` | `string` / `string \| null` | `'pt-BR'` / `null` |
+| `enableTime` / `clearable` / `required` / `disabled` | `booleanAttribute` | `false` / `true` / `false` |
+| `hint` / `error` | `string` | `''` |
+| `value` (`model`, formato `YYYY-MM-DD` ou `YYYY-MM-DDTHH:mm`) | `string \| null` | `null` |
+
+Implementa `ControlValueAccessor` e compõe `ahig-calendar` em `@angular/cdk/overlay`.
+
+### `ahig-navigation-bar`
+
+```html
+<ahig-navigation-bar variant="floating" brandTitle="AHIG" [items]="navItems" [(activeValue)]="route" />
+```
+
+| Input / Model / Output | Tipo | Default |
+| :--- | :--- | :--- |
+| `variant` / `sticky` / `bordered` / `maxWidth` | `'bar' \| 'floating' \| 'transparent'` / `booleanAttribute` / `AhigNavBarMaxWidth` | `'bar'` / `true` / `true` / `'default'` |
+| `brandTitle` / `brandSubtitle` / `brandInitial` / `logoSrc` | `string` | `''` |
+| `items` / `activeValue` (`model`) / `itemSelected` (`output`) | `readonly AhigNavItem[]` / `string` / `AhigNavItem` | `[]` / `''` |
+
+Slots: `[ahigNavBrand]`, `[ahigNavLinks]` e `[ahigNavActions]`. Define origem da transição `lens` automaticamente nos cliques.
+
+### `ahig-sidebar` e `ahig-shell`
+
+```html
+<ahig-shell brandName="AHIG" [items]="navItems" [(activeValue)]="route">
+  <router-outlet />
+</ahig-shell>
+```
+
+| Componente | Input / Model / Output | Tipo | Default |
+| :--- | :--- | :--- | :--- |
+| `ahig-sidebar` | `mode` / `collapsed` (`model`) / `activeValue` (`model`) | `'detached' \| 'flush'` / `boolean` / `string` | `'detached'` / `false` / `''` |
+| `ahig-sidebar` | `items` / `showCollapseToggle` / `itemSelected` (`output`) | `readonly AhigNavItem[]` / `booleanAttribute` | `[]` / `true` |
+| `ahig-shell` | `sidebarMode` / `collapsed` (`model`) / `mobileDrawerOpen` (`model`) | `'detached' \| 'flush' \| 'hidden'` / `boolean` | `'detached'` / `false` |
+
+Cada item da `ahig-sidebar` invoca `AhigViewTransitionService.setOriginFromElement()` antes de emitir `itemSelected`.
+
+### `ahig-page-header` e `ahig-container`
+
+| Componente | Input | Tipo | Default |
+| :--- | :--- | :--- | :--- |
+| `ahig-page-header` | `title` (obrigatório) / `eyebrow` / `subtitle` / `bordered` | `string` / `booleanAttribute` | — / `''` / `true` |
+| `ahig-container` | `maxWidth` / `fullWidth` / `padding` | `'default' \| 'wide' \| 'narrow' \| 'compact' \| 'reading' \| 'form-wide' \| 'form' \| 'card' \| 'full'` / `booleanAttribute` / `'none' \| 'sm' \| 'md' \| 'lg'` | `'default'` / `false` / `'md'` |
+
+### `ahig-tabs` e `ahig-tab`
+
+```html
+<ahig-tabs [(activeTab)]="tab">
+  <ahig-tab value="overview" icon="sparkles">Visão</ahig-tab>
+  <ahig-tab value="logs" badge="3">Logs</ahig-tab>
+</ahig-tabs>
+```
+
+| Componente | Input / Model / Output | Tipo | Default |
+| :--- | :--- | :--- | :--- |
+| `ahig-tabs` | `variant` / `activeTab` (`model`) / `ariaLabel` | `'capsule' \| 'underline'` / `string` | `'capsule'` / `''` |
+| `ahig-tab` | `value` / `icon` / `badge` / `panelId` / `disabled` / `selected` (`output`) | `string` / `AhigIconName \| null` / `string \| number` / `booleanAttribute` | `''` / `null` / `false` |
+
+Indicador ativo animado com `GsapPresetsService.flipFrom` e roving `tabindex` com setas, `Home` e `End`.
+
+### `ahig-drawer`
+
+```html
+<ahig-drawer title="Filtros" position="right" size="md" [(open)]="drawerOpen">
+  Conteúdo
+  <div ahigDrawerFooter><ahig-button (pressed)="drawerOpen = false">Fechar</ahig-button></div>
+</ahig-drawer>
+```
+
+| Input / Model / Output | Tipo | Default |
+| :--- | :--- | :--- |
+| `open` (`model`) / `position` / `size` | `boolean` / `'left' \| 'right' \| 'bottom'` / `'sm' \| 'md' \| 'lg' \| 'full'` | `false` / `'right'` / `'md'` |
+| `contained` / `hasBackdrop` / `closeOnBackdrop` / `showClose` | `booleanAttribute` | `false` / `true` / `true` / `true` |
+| `title` / `ariaLabel` / `closed` (`output`) | `string` / `void` | `''` / `'Painel lateral'` |
+
+### `ahig-nav-bar` e `ahig-nav-item`
+
+```html
+<ahig-nav-bar
+  orientation="horizontal"
+  minimizeBehavior="onScrollDown"
+  searchable
+  fullWidth
+  [(activeValue)]="route"
+  [(searchQuery)]="query"
+>
+  <ahig-nav-item value="home" icon="apple" label="Início" />
+  <ahig-nav-item value="agenda" icon="calendar" label="Agenda" [badge]="2" />
+</ahig-nav-bar>
+```
+
+| Componente | Input / Model / Output | Tipo | Default |
+| :--- | :--- | :--- | :--- |
+| `ahig-nav-bar` | `orientation` / `size` / `fullWidth` / `ariaLabel` | `'horizontal' \| 'vertical'` / `'xs' \| 'sm' \| 'md'` / `booleanAttribute` / `string` | `'horizontal'` / `'md'` / `false` / `'Navegação'` |
+| `ahig-nav-bar` | `minimizeBehavior` / `minimized` (`model`) / `scrollTarget` | `'never' \| 'onScrollDown'` / `boolean` / `HTMLElement \| null` | `'never'` / `false` / `null` |
+| `ahig-nav-bar` | `searchable` / `searchOpen` (`model`) / `searchQuery` (`model`) / `searchPlaceholder` | `booleanAttribute` / `boolean` / `string` / `string` | `false` / `false` / `''` / `'Buscar...'` |
+| `ahig-nav-bar` | `activeValue` (`model`) / `searchSubmitted` (`output`) | `string` / `string` | `''` |
+| `ahig-nav-item` | `value` / `label` / `icon` / `badge` | `string` / `AhigIconName \| null` / `string \| number \| null` | `''` / `null` |
+| `ahig-nav-item` | `display` / `active` / `disabled` / `pressed` (`output`) | `'both' \| 'icon-only' \| 'label-only'` / `boolean \| null` / `booleanAttribute` | `'both'` / `null` / `false` |
+
+Suporta minimização iOS 27 por scroll (`minimizeBehavior`), pílula de busca destacada (`searchable`), arrasto fluido entre abas, projeção `[ahigNavItemIcon]`, pílula ativa via `GsapPresetsService.flipFrom`, setas/Home/End e origem `lens` automática.
+
 ---
 
 ## 3. Diretivas
@@ -223,6 +560,15 @@ Host recebe `.ahig-spotlight`; usa `::after`.
 | `ahigElasticMaxStretch` | `number` | `0.045` |
 
 Anima `x/y/scaleX/scaleY` do host; desligado em `pointer: coarse`/`reduceMotion`.
+
+### `[ahigMask]`
+
+| Input | Tipo | Default |
+| :--- | :--- | :--- |
+| `ahigMask` | `'phone' \| 'tel' \| 'cpf_cnpj' \| 'cpf' \| 'cnpj' \| 'document' \| 'cep' \| ''` | `'phone'` |
+| `maskEnabled` | `booleanAttribute` | `true` |
+
+Aplica formatação em `input[ahigMask]` sincronizada com `NgControl` e exporta `formatPhone`, `formatCpfCnpj`, `formatCep` e `cleanDigits`.
 
 ---
 
@@ -332,6 +678,7 @@ IDs: `button-pill`, `button-icon`, `control-thumb`, `surface-capsule`, `surface-
 | 2 — Navegação/Layout | navigation-bar, tab-bar, toolbar, sidebar, list/list-row, dock | ⛔ planejado |
 | 3 — Overlays | dialog, dialog-double, popover, menu, context-menu, sheet, action-sheet, alert | 🟡 dialog/dialog-double; demais ⛔ |
 | 4 — Inputs/HUD | search-field, text-field, stepper, picker, color-well, toast/hud | 🟡 text-field; demais ⛔ |
+| Extras (fora do roadmap original) | card, empty-state | ✅ implementados |
 
 Antes de iniciar uma nova onda, resolver os itens de isolamento/empacotamento de [LIBRARY.md](LIBRARY.md#10-dívida-conhecida-bloqueia-10-não-bloqueia-novos-componentes).
 

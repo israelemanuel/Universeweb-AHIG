@@ -16,6 +16,33 @@ describe('AHIG public API', () => {
     expect(publicApi.AhigTextFieldComponent).toBeTruthy();
     expect(publicApi.AhigDialogComponent).toBeTruthy();
     expect(publicApi.AhigDialogDoubleComponent).toBeTruthy();
+    expect(publicApi.AhigCardComponent).toBeTruthy();
+    expect(publicApi.AhigEmptyStateComponent).toBeTruthy();
+    expect(publicApi.AhigAccordionComponent).toBeTruthy();
+    expect(publicApi.AhigAccordionItemComponent).toBeTruthy();
+    expect(publicApi.AhigKpiTileComponent).toBeTruthy();
+    expect(publicApi.AhigTextareaComponent).toBeTruthy();
+    expect(publicApi.AhigCheckboxComponent).toBeTruthy();
+    expect(publicApi.AhigRadioComponent).toBeTruthy();
+    expect(publicApi.AhigRadioGroupComponent).toBeTruthy();
+    expect(publicApi.AhigSelectComponent).toBeTruthy();
+    expect(publicApi.AhigOptionComponent).toBeTruthy();
+    expect(publicApi.AhigAutocompleteComponent).toBeTruthy();
+    expect(publicApi.AhigCalendarComponent).toBeTruthy();
+    expect(publicApi.AhigDatePickerComponent).toBeTruthy();
+    expect(publicApi.AhigMaskDirective).toBeTruthy();
+    expect(typeof publicApi.formatPhone).toBe('function');
+    expect(publicApi.AhigNavigationBarComponent).toBeTruthy();
+    expect(publicApi.AhigNavBarComponent).toBeTruthy();
+    expect(publicApi.AhigNavItemComponent).toBeTruthy();
+    expect(publicApi.AhigNavItemIconDirective).toBeTruthy();
+    expect(publicApi.AhigSidebarComponent).toBeTruthy();
+    expect(publicApi.AhigShellComponent).toBeTruthy();
+    expect(publicApi.AhigPageHeaderComponent).toBeTruthy();
+    expect(publicApi.AhigContainerComponent).toBeTruthy();
+    expect(publicApi.AhigTabsComponent).toBeTruthy();
+    expect(publicApi.AhigTabComponent).toBeTruthy();
+    expect(publicApi.AhigDrawerComponent).toBeTruthy();
   });
 
   it('should export glass directives, services and presets', () => {

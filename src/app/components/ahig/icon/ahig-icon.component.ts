@@ -27,7 +27,14 @@ export type AhigIconName =
   | 'minus'
   | 'panel-right'
   | 'arrow-right'
-  | 'shield';
+  | 'shield'
+  | 'inbox'
+  | 'clipboard-list'
+  | 'calendar'
+  | 'menu'
+  | 'check-circle'
+  | 'alert-circle'
+  | 'trash';
 
 const ICON_PATHS: Record<AhigIconName, string> = {
   apple:
@@ -67,6 +74,19 @@ const ICON_PATHS: Record<AhigIconName, string> = {
   'arrow-right': 'M4 12h14m0 0-5-5m5 5-5 5',
   shield:
     'M12 2 4 5.5V11c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5.5L12 2Zm-1.1 12.6-3.2-3.2 1.4-1.4 1.8 1.8 4-4 1.4 1.4-5.4 5.4Z',
+  inbox:
+    'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Zm2 0v8h3.2a1 1 0 0 1 .9.55l.6 1.2a1.5 1.5 0 0 0 2.6 0l.6-1.2a1 1 0 0 1 .9-.55H18V5H6Z',
+  'clipboard-list':
+    'M9 4h6a2 2 0 0 1 2 2h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1a2 2 0 0 1 2-2Zm0 2v1h6V6H9Zm-1 5h8v2H8v-2Zm0 4h6v2H8v-2Z',
+  calendar:
+    'M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1Zm12 8H5v9h14v-9Z',
+  menu: 'M4 7h16v2H4V7Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z',
+  'check-circle':
+    'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.1 13.6-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6Z',
+  'alert-circle':
+    'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5.5h2v6h-2v-6Zm0 7.5h2v2h-2v-2Z',
+  trash:
+    'M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2L7 9Z',
 };
 
 const STROKE_ICONS = new Set<AhigIconName>(['sliders', 'layers', 'motion', 'download', 'arrow-right']);

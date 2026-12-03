@@ -62,6 +62,7 @@ describe('AhigViewTransitionService', () => {
     doc = TestBed.inject(DOCUMENT);
 
     prefs.setReduceMotion(false);
+    doc.documentElement.removeAttribute('data-reduce-motion');
     doc.documentElement.removeAttribute('data-ahig-vt-direction');
     doc.documentElement.removeAttribute('data-ahig-vt-lens');
     doc.documentElement.style.removeProperty('--ahig-vt-origin-x');
@@ -70,6 +71,7 @@ describe('AhigViewTransitionService', () => {
 
   afterEach(() => {
     doc.body.innerHTML = '';
+    doc.documentElement.removeAttribute('data-reduce-motion');
     doc.documentElement.removeAttribute('data-ahig-vt-direction');
     doc.documentElement.removeAttribute('data-ahig-vt-lens');
     doc.documentElement.style.removeProperty('--ahig-vt-origin-x');

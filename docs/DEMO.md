@@ -30,6 +30,8 @@ Route config: [app.routes.ts](../src/app/app.routes.ts).
 | `ahig-slider` | — | ✅ | ✅ (9 controles) |
 | `ahig-segmented-control` | ✅ (método de auth) | ✅ (filtro de categorias) | ✅ (wallpaper, geometria, curvatura) |
 | `ahig-text-field` | ✅ (e-mail/senha) | ✅ (busca demo) | — |
+| `ahig-card` | — | ✅ (4 variantes + slots) | — |
+| `ahig-empty-state` | — | ✅ (normal + compact) | — |
 | `ahig-dialog` / `AhigDialogService` | ✅ (recuperação) | ✅ (single + double) | — |
 | `[ahigGlass]` | ✅ | ✅ | ✅ |
 | `[ahigSpotlight]` | ✅ | ✅ | ✅ |
@@ -54,7 +56,7 @@ Route config: [app.routes.ts](../src/app/app.routes.ts).
 
 ### `/showcase`
 
-- Catálogo visual de todas as variantes (button, badge, field, toggle, slider, progress, dialogs).
+- Catálogo visual de todas as variantes (button, badge, field, toggle, slider, progress, dialogs, card, empty state).
 - Fallback Material 3 e a ponte `--ahig-* → --mat-sys-*`.
 - Filtro de categorias e grid Flex-First.
 - Dialogs single/double e retorno do resultado para a página.

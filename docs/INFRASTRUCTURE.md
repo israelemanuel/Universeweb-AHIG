@@ -24,7 +24,7 @@
 | 12 presets + `DisplacementMapService` + registry SVG | ✅ |
 | `[ahigGlass]`, `[ahigSpotlight]` | ✅ |
 | Rotas `/login`, `/showcase`, `/studio/glass-editor` (lazy, **telas de demo**) | ✅ |
-| Componentes AHIG (onda 1 + dialogs) | ✅ ver [COMPONENTS.md](COMPONENTS.md) |
+| Componentes AHIG (onda 1 + dialogs + card/empty-state) | ✅ ver [COMPONENTS.md](COMPONENTS.md) |
 | `[ahigElastic]`, `[ahigGlassFilter]`, lente `lens` | ✅ |
 | API pública consolidada (`src/app/public-api.ts`) | ✅ (fonte da futura lib) |
 | `npm run build` (browser + server + prerender) | ✅ 3 rotas prerenderizadas, 0 erros |
